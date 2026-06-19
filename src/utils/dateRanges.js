@@ -1,6 +1,4 @@
 export const DATE_RANGE_OPTIONS = [
-  { value: "all", label: "All time" },
-  
   { value: "today", label: "Today" },
   { value: "this_week", label: "This Week" },
   { value: "this_month", label: "This Month" },
