@@ -653,6 +653,9 @@ export default function TaskList() {
                   setDateRange(e.target.value);
                 }}
               >
+                {dateRange === "all" && (
+                  <option value="all">All time</option>
+                )}
                 {DATE_RANGE_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>{opt.label}</option>
                 ))}
