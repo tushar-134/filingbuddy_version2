@@ -14,5 +14,6 @@ activityLogSchema.index({ task: 1, createdAt: -1 });
 activityLogSchema.index({ createdAt: -1 });
 activityLogSchema.index({ user: 1 });
 activityLogSchema.index({ updatedAt: -1 });
+activityLogSchema.index({ createdAt: 1 }, { expireAfterSeconds: 15552000 }); // 6 months (180 days)
 
 module.exports = mongoose.model("ActivityLog", activityLogSchema);
