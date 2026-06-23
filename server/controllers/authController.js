@@ -22,8 +22,19 @@ function publicUser(user) {
   };
 }
 
+// Grace period for the previous token: concurrent requests that are already
+// in flight with the old token get this long to complete before they are rejected.
+const PREVIOUS_TOKEN_GRACE_MS = 30 * 1000; // 30 seconds
+
 function applyStoredToken(user, token) {
   const decoded = jwt.decode(token);
+  // Rotate the current token into the grace-period slot before overwriting.
+  // This keeps the old token temporarily valid so concurrent in-flight requests
+  // using it are not immediately rejected by the single-token enforcement check.
+  if (user.authToken) {
+    user.previousAuthToken = user.authToken;
+    user.previousAuthTokenExpiresAt = new Date(Date.now() + PREVIOUS_TOKEN_GRACE_MS);
+  }
   user.authToken = token;
   user.authTokenIssuedAt = new Date();
   user.authTokenExpiresAt = decoded?.exp ? new Date(decoded.exp * 1000) : undefined;
@@ -53,6 +64,8 @@ exports.logout = async (req, res, next) => {
       user.authToken = undefined;
       user.authTokenIssuedAt = undefined;
       user.authTokenExpiresAt = undefined;
+      user.previousAuthToken = undefined;
+      user.previousAuthTokenExpiresAt = undefined;
       await user.save({ validateBeforeSave: false });
     }
     res.json({ message: "Logged out" });

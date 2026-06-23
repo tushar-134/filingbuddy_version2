@@ -15,6 +15,11 @@ const userSchema = new mongoose.Schema({
   authToken: String,
   authTokenIssuedAt: Date,
   authTokenExpiresAt: Date,
+  // Keeps the previous token valid for a short grace window so that concurrent
+  // requests in flight at the moment of a sliding-session refresh are not
+  // rejected by the single-token enforcement check.
+  previousAuthToken: String,
+  previousAuthTokenExpiresAt: Date,
 }, { timestamps: true });
 
 userSchema.pre("save", async function hashPassword() {
