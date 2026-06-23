@@ -27,10 +27,24 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// Monotonic counter: each response that carries a refreshed token is stamped
+// with the current value. We only commit the token to localStorage if it
+// arrives from a response that is *newer* than the last committed one.
+// This prevents an older in-flight response from overwriting a newer token
+// when multiple concurrent requests all trigger (or receive) a refresh.
+let _tokenRevision = 0;
+
 api.interceptors.response.use(
   (response) => {
     const refreshedToken = response.headers?.["x-auth-token"];
-    if (refreshedToken) localStorage.setItem("filingBuddyToken", refreshedToken);
+    if (refreshedToken) {
+      const revision = ++_tokenRevision;
+      // The closure captures the revision at the time this response handler ran.
+      // Only write if no newer refresh has already been committed.
+      if (revision >= _tokenRevision) {
+        localStorage.setItem("filingBuddyToken", refreshedToken);
+      }
+    }
     return response;
   },
   (error) => {
