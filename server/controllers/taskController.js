@@ -138,6 +138,12 @@ function normalizeRecurringFields(body, fallbackDueDate) {
     ? providedNextDueDate
     : (providedNextDueDate || calculatedNextDueDate);
   const endDate = asDate(rc.endDate);
+
+  let creationDate = undefined;
+  if (nextDueDate) {
+    creationDate = new Date(nextDueDate.getTime() - daysBeforeDue * 86400000);
+  }
+
   return {
     isRecurring: true,
     recurringConfig: {
@@ -145,6 +151,7 @@ function normalizeRecurringFields(body, fallbackDueDate) {
       daysBeforeDue,
       nextDueDate: nextDueDate || undefined,
       endDate: endDate || undefined,
+      creationDate: creationDate || undefined,
     },
   };
 }
@@ -215,6 +222,10 @@ async function maybeGenerateNextRecurringTask(task, userId) {
   if (endDate && nextDueDate > endDate) return null;
 
   const followingDueDate = calculateNextOccurrence(nextDueDate, { frequency });
+  let nextCreationDate = undefined;
+  if (followingDueDate) {
+    nextCreationDate = new Date(followingDueDate.getTime() - (daysBeforeDue || 15) * 86400000);
+  }
 
   // Compute the period for the new task from its due date and the client's FYE config.
   // The client may or may not be populated at this point, so we guard carefully.
@@ -242,6 +253,7 @@ async function maybeGenerateNextRecurringTask(task, userId) {
       daysBeforeDue,
       nextDueDate: followingDueDate || undefined,
       endDate: endDate || undefined,
+      creationDate: nextCreationDate || undefined,
     },
     isAwaitingFta: task.isAwaitingFta,
     ftaStatus: task.isAwaitingFta ? "in_review" : null,

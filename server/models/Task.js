@@ -38,6 +38,7 @@ const taskSchema = new mongoose.Schema({
     daysBeforeDue: { type: Number, min: 1, max: 99, default: 15 },
     nextDueDate: Date,
     endDate: Date,
+    creationDate: Date,
   },
   recurringGeneratedTask: { type: mongoose.Schema.Types.ObjectId, ref: "Task" },
   isAwaitingFta: { type: Boolean, default: false },
@@ -59,10 +60,21 @@ taskSchema.index({ isAwaitingFta: 1, category: 1, ftaSubmittedDate: -1, createdA
 taskSchema.index({
   isRecurring: 1,
   recurringGeneratedTask: 1,
-  "recurringConfig.nextDueDate": 1
+  "recurringConfig.creationDate": 1
 });
 taskSchema.index({ client: 1, updatedAt: -1, createdAt: -1 });
 taskSchema.index({ assignedTo: 1, updatedAt: -1, createdAt: -1 });
 taskSchema.index({ updatedAt: -1 });
+
+taskSchema.pre("save", function() {
+  if (this.isRecurring && this.recurringConfig && this.recurringConfig.nextDueDate) {
+    const daysBeforeDue = this.recurringConfig.daysBeforeDue || 15;
+    this.recurringConfig.creationDate = new Date(
+      this.recurringConfig.nextDueDate.getTime() - daysBeforeDue * 86400000
+    );
+  } else if (this.recurringConfig) {
+    this.recurringConfig.creationDate = undefined;
+  }
+});
 
 module.exports = mongoose.model("Task", taskSchema);

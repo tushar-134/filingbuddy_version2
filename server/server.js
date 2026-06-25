@@ -115,41 +115,37 @@ async function dailyTaskNotifications() {
 
 async function taskScheduler() {
   const now = new Date();
-  
-  // Find all recurring tasks whose next due date is within the
-  // maximum configured daysBeforeDue window from today (99 days max).
-  const maxWindow = 99;
-  const windowStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-  const windowEnd = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + maxWindow + 1));
-  
-  console.log("Now running task scheduler for window: ", windowStart, " to ", windowEnd);
+  const schedulerStartTime = new Date();
+  console.log("Now running task scheduler (using creationDate & batching)...");
 
-  const tasks = await Task.find({
-    isRecurring: true,
-    recurringGeneratedTask: null,
-    "recurringConfig.nextDueDate": { $gte: windowStart, $lt: windowEnd }
-  });
-
-  if (!tasks.length) {
-    console.log("No recurring tasks found in window");
-    return;
-  }
-
-  const todayMs = windowStart.getTime();
   let generatedCount = 0;
-  
-  for (const task of tasks) {
-    const daysBeforeDue = task.recurringConfig?.daysBeforeDue || 15;
-    const nextDueMs = new Date(task.recurringConfig.nextDueDate).getTime();
-    const daysUntilDue = Math.ceil((nextDueMs - todayMs) / 86400000);
-    
-    // Only generate if we are within the daysBeforeDue window
-    if (daysUntilDue <= daysBeforeDue) {
-      await maybeGenerateNextRecurringTask(task);
-      generatedCount++;
+  const BATCH_SIZE = 50;
+  const processedIds = [];
+  let hasMore = true;
+
+  while (hasMore) {
+    const tasks = await Task.find({
+      isRecurring: true,
+      recurringGeneratedTask: null,
+      "recurringConfig.creationDate": { $lte: now },
+      createdAt: { $lt: schedulerStartTime },
+      _id: { $nin: processedIds }
+    }).limit(BATCH_SIZE);
+
+    if (tasks.length === 0) {
+      hasMore = false;
+      break;
+    }
+
+    for (const task of tasks) {
+      processedIds.push(task._id);
+      const nextTask = await maybeGenerateNextRecurringTask(task);
+      if (nextTask) {
+        generatedCount++;
+      }
     }
   }
-  
+
   console.log(`Generated ${generatedCount} recurring tasks`);
 }
 
