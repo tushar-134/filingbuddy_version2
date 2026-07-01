@@ -41,7 +41,7 @@ api.interceptors.response.use(
       const revision = ++_tokenRevision;
       // The closure captures the revision at the time this response handler ran.
       // Only write if no newer refresh has already been committed.
-      if (revision >= _tokenRevision) {
+      if (revision === _tokenRevision) {
         localStorage.setItem("filingBuddyToken", refreshedToken);
       }
     }

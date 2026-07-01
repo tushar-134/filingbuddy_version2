@@ -33,7 +33,7 @@ async function authMiddleware(req, res, next) {
     //
     // This allows unlimited concurrent sessions while guaranteeing that one
     // logout invalidates all pre-existing sessions without touching post-logout ones.
-    if (user.lastLogoutAt && decoded.iat * 1000 < user.lastLogoutAt.getTime()) {
+    if (user.lastLogoutAt && decoded.iat < Math.floor(user.lastLogoutAt.getTime() / 1000)) {
       return res.status(401).json({ message: "Session expired. Please log in again." });
     }
 
