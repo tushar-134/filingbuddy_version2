@@ -12,14 +12,11 @@ const userSchema = new mongoose.Schema({
   role: { type: String, enum: ["admin", "manager", "associate", "task_only", "user"], default: "associate" },
   isActive: { type: Boolean, default: true },
   lastLogin: Date,
-  authToken: String,
-  authTokenIssuedAt: Date,
-  authTokenExpiresAt: Date,
-  // Keeps the previous token valid for a short grace window so that concurrent
-  // requests in flight at the moment of a sliding-session refresh are not
-  // rejected by the single-token enforcement check.
-  previousAuthToken: String,
-  previousAuthTokenExpiresAt: Date,
+  // Tracks the last time the user (or any of their concurrent sessions) logged
+  // out. The auth middleware rejects any JWT whose iat (issued-at) is before
+  // this timestamp, which instantly invalidates all pre-logout sessions while
+  // allowing post-logout logins to work normally.
+  lastLogoutAt: Date,
 }, { timestamps: true });
 
 userSchema.pre("save", async function hashPassword() {

@@ -1,7 +1,6 @@
 const { validationResult } = require("express-validator");
 const User = require("../models/User");
 const generateToken = require("../utils/generateToken");
-const jwt = require("jsonwebtoken");
 const { normalizeStoredUploadUrl } = require("../utils/uploadUrl");
 
 function resolveStoredProfilePhotoUrl(value) {
@@ -22,24 +21,6 @@ function publicUser(user) {
   };
 }
 
-// Grace period for the previous token: concurrent requests that are already
-// in flight with the old token get this long to complete before they are rejected.
-const PREVIOUS_TOKEN_GRACE_MS = 30 * 1000; // 30 seconds
-
-function applyStoredToken(user, token) {
-  const decoded = jwt.decode(token);
-  // Rotate the current token into the grace-period slot before overwriting.
-  // This keeps the old token temporarily valid so concurrent in-flight requests
-  // using it are not immediately rejected by the single-token enforcement check.
-  if (user.authToken) {
-    user.previousAuthToken = user.authToken;
-    user.previousAuthTokenExpiresAt = new Date(Date.now() + PREVIOUS_TOKEN_GRACE_MS);
-  }
-  user.authToken = token;
-  user.authTokenIssuedAt = new Date();
-  user.authTokenExpiresAt = decoded?.exp ? new Date(decoded.exp * 1000) : undefined;
-}
-
 exports.login = async (req, res, next) => {
   try {
     const errors = validationResult(req);
@@ -49,25 +30,25 @@ exports.login = async (req, res, next) => {
     if (!user || !user.isActive || !(await user.comparePassword(req.body.password))) {
       return res.status(401).json({ message: "Invalid credentials" });
     }
+    // Generate a fresh token. Its built-in `iat` (issued-at) will be >= any
+    // existing lastLogoutAt, so this login is always valid regardless of prior
+    // logouts. No need to touch lastLogoutAt here.
     const token = generateToken(user);
     user.lastLogin = new Date();
-    applyStoredToken(user, token);
-    await user.save();
+    await user.save({ validateBeforeSave: false });
     res.json({ token, user: publicUser(user) });
   } catch (error) { next(error); }
 };
 
 exports.logout = async (req, res, next) => {
   try {
-    const user = await User.findById(req.user._id);
-    if (user) {
-      user.authToken = undefined;
-      user.authTokenIssuedAt = undefined;
-      user.authTokenExpiresAt = undefined;
-      user.previousAuthToken = undefined;
-      user.previousAuthTokenExpiresAt = undefined;
-      await user.save({ validateBeforeSave: false });
-    }
+    // Setting lastLogoutAt to now invalidates every JWT whose iat is before
+    // this moment — i.e. every session that was open before this logout.
+    // Sessions created after this point will have a newer iat and remain valid.
+    await User.updateOne(
+      { _id: req.user._id },
+      { $set: { lastLogoutAt: new Date() } }
+    );
     res.json({ message: "Logged out" });
   } catch (error) { next(error); }
 };
