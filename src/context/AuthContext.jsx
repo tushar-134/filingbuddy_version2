@@ -40,9 +40,13 @@ export function AuthProvider({ children }) {
           setCurrentUser(user);
           localStorage.setItem("filingBuddyUser", JSON.stringify(user));
         }
-      } catch {
-        clearStoredSession();
-        if (active) { setToken(null); setCurrentUser(null); }
+      } catch (err) {
+        // Only clear storage and reset auth state if the error is explicitly an auth failure (401).
+        // For network errors or other server errors, keep the session intact so temporary glitches don't force logouts.
+        if (err.response?.status === 401) {
+          clearStoredSession();
+          if (active) { setToken(null); setCurrentUser(null); }
+        }
       } finally {
         if (active) setLoading(false);
       }
