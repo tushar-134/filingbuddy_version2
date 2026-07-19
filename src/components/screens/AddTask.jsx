@@ -8,7 +8,8 @@ import { useClients } from "../../hooks/useClients";
 import { useUsers } from "../../hooks/useUsers";
 import { useTasks } from "../../hooks/useTasks";
 import { categoryService } from "../../services/categoryService";
-import { mapCategory } from "../../utils/adapterUtils";
+import { mapCategory, mapClient } from "../../utils/adapterUtils";
+import { clientService } from "../../services/clientService";
 import { uploadFilesToSignedUrls } from "../../services/fileService.js";
 import { getFYOptions, getQuarters, getCurrentFYAndQuarter, getQuarterFromVatFrequency } from "../../utils/periodUtils";
 import { toSentenceCase } from "../../utils/textCase";
@@ -95,6 +96,32 @@ export default function AddTask() {
     }
     return getQuarters(clientFYE);
   }, [clientFYE, categoryName, vatFilingFrequency]);
+
+  // When a client is selected that isn't already in state.clients with full data
+  // (e.g. chosen via the ComboBox's lightweight "mode=options" search which omits
+  // vatDetails and financialYearEnd), fetch the full record and merge it in so
+  // that vatFilingFrequency and clientFYE are available for quarter computation.
+  useEffect(() => {
+    if (!details.client) return;
+    const existing = state.clients.find((c) => (c._id || c.id) === details.client);
+    // Skip if we already have the data we need
+    if (existing?.financialYearEnd) return;
+    clientService.get(details.client)
+      .then((data) => {
+        if (!data) return;
+        const mapped = mapClient(data);
+        dispatch({
+          type: "SET_RESOURCE",
+          resource: "clients",
+          payload: [
+            ...state.clients.filter((c) => (c._id || c.id) !== (mapped._id || mapped.id)),
+            mapped,
+          ],
+        });
+      })
+      .catch(() => {}); // silently ignore — quarter dropdown has sensible fallback
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [details.client]);
   useEffect(() => {
     // Fetch users and categories on mount — these are needed from Step 1 onwards.
     fetchUsers().catch(() => { });
@@ -530,7 +557,6 @@ export default function AddTask() {
                     { value: "", label: "Select Quarter" },
                     ...quarterOptions.map((q) => ({ value: q.value, label: q.value }))
                   ]}
-                  sentenceCaseLabels={true}
                 />
               </Field>
             )}
