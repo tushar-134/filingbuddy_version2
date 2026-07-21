@@ -17,6 +17,7 @@ const STATUS_LABEL = {
   wip: "In Progress",
   submitted_to_fta: "Submitted to FTA",
   completed: "Completed",
+  not_required: "Not Required",
 };
 
 // Reverse map: UI label → DB enum value
@@ -25,6 +26,7 @@ const LABEL_TO_STATUS = {
   "In Progress": "wip",
   "Submitted to FTA": "submitted_to_fta",
   "Completed": "completed",
+  "Not Required": "not_required",
 };
 
 // human readable status labels for notification messages
@@ -405,7 +407,7 @@ async function taskQuery(req) {
     } else {
       query.dueDate = { $lt: new Date() };
     }
-    if (!query.status) query.status = { $ne: "completed" };
+    if (!query.status) query.status = { $nin: ["completed", "not_required"] };
   }
   if (andClauses.length) query.$and = andClauses;
   return query;

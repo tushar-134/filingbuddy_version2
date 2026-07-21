@@ -3,6 +3,7 @@ export const statusToApi = {
   "In progress": "wip",
   Completed: "completed",
   "Submitted to FTA": "submitted_to_fta",
+  "Not Required": "not_required",
 };
 
 export const statusFromApi = {
@@ -10,6 +11,7 @@ export const statusFromApi = {
   wip: "In progress",
   completed: "Completed",
   submitted_to_fta: "Submitted to FTA",
+  not_required: "Not Required",
 };
 
 export const ftaStatusToApi = {
@@ -25,7 +27,7 @@ export const ftaStatusFromApi = {
 };
 
 export function daysOverdue(dueDate, status) {
-  if (!dueDate || status === "completed" || status === "Completed") return 0;
+  if (!dueDate || status === "completed" || status === "Completed" || status === "not_required" || status === "Not Required") return 0;
   const diff = Math.ceil((new Date() - new Date(dueDate)) / 86400000);
   return Math.max(0, diff);
 }

@@ -561,6 +561,17 @@ export default function AddTask() {
               </Field>
             )}
             <Field label="Description / Notes" field="taskDescription"><textarea className="input textarea" value={details.description} onChange={(e) => setDetails({ ...details, description: e.target.value })} /></Field>
+            {isEditMode && (
+              <Field label="Status" field="taskStatus">
+                <select className="input" value={savedStatus} onChange={(e) => setSavedStatus(e.target.value)}>
+                  <option value="not_started">Not Yet Started</option>
+                  <option value="wip">In Progress</option>
+                  <option value="submitted_to_fta">Submitted to FTA</option>
+                  <option value="completed">Completed</option>
+                  <option value="not_required">Not Required</option>
+                </select>
+              </Field>
+            )}
           </div>
           <div className="mt-4 space-y-3">
             <AttachmentUploadZone

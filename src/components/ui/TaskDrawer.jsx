@@ -47,7 +47,7 @@ function formatDateTime(dateStr) {
 }
 
 function daysOverdue(dueDate, status) {
-  if (!dueDate || status === "completed") return 0;
+  if (!dueDate || status === "completed" || status === "not_required") return 0;
   const diff = Math.ceil((new Date() - new Date(dueDate)) / 86400000);
   return Math.max(0, diff);
 }

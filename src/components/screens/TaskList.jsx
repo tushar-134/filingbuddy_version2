@@ -34,9 +34,9 @@ const COLUMN_DEFS = [
   { key: "updatedAt", label: "Last Modified", defaultOn: false, description: "When task was last updated" },
 ];
 
-const ALL_STATUSES = ["Not yet started", "In progress", "Submitted to FTA", "Completed"];
-const BASE_STATUSES = ["Not yet started", "In progress", "Completed"];
-const FILTER_STATUSES = ["Not yet started", "In progress", "Submitted to FTA", "Completed", "All"];
+const ALL_STATUSES = ["Not yet started", "In progress", "Submitted to FTA", "Completed", "Not Required"];
+const BASE_STATUSES = ["Not yet started", "In progress", "Completed", "Not Required"];
+const FILTER_STATUSES = ["Not yet started", "In progress", "Submitted to FTA", "Completed", "Not Required", "All"];
 const SCOPE_OPTIONS = ["By Month", "Overdue", "All"];
 // Column count updated: +2 for Created Date and Last Modified
 const TASK_TABLE_COLUMNS = 10;
@@ -57,6 +57,7 @@ const STATUS_PILL = {
   "In progress": { bg: "bg-blue-50", text: "text-blue-700" },
   Completed: { bg: "bg-green-100", text: "text-green-700" },
   "Submitted to FTA": { bg: "bg-purple-50", text: "text-purple-700" },
+  "Not Required": { bg: "bg-slate-200", text: "text-slate-500" },
 };
 
 function createEmptyColumnFilters() {

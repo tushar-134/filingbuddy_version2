@@ -3,6 +3,7 @@ export const statusClasses = {
   "In progress": "bg-sky-50 text-[#0ea5e9]",
   Completed: "bg-emerald-50 text-[#059669]",
   "Submitted to FTA": "bg-yellow-100 text-[#a16207]",
+  "Not Required": "bg-slate-200 text-slate-500",
   Planned: "bg-slate-100 text-slate-700",
   Cancelled: "bg-red-50 text-[#dc2626]",
   Approved: "bg-emerald-50 text-[#059669]",

@@ -20,7 +20,7 @@ import { toSentenceCase } from "../../utils/textCase";
 import { openDocumentSafely } from "../../utils/mediaUrl.js";
 
 
-const tabs = ["Basic Details", "Trade Licences", "Contact Persons", "VAT / CT", "Client Group", "Portal Logins", "Custom Fields", "Attachments"];
+const tabs = ["Basic Details", "Trade Licences", "Contact Persons", "VAT / CT", "Bank Details", "Client Group", "Portal Logins", "Custom Fields", "Attachments"];
 const blankPortal = { name: "", url: "", username: "", password: "", notes: "" };
 const DROPDOWN_PAGE_SIZE = 5;
 const countryCodes = ["AF", "AX", "AL", "DZ", "AS", "AD", "AO", "AI", "AQ", "AG", "AR", "AM", "AW", "AU", "AT", "AZ", "BS", "BH", "BD", "BB", "BY", "BE", "BZ", "BJ", "BM", "BT", "BO", "BQ", "BA", "BW", "BV", "BR", "IO", "BN", "BG", "BF", "BI", "KH", "CM", "CA", "CV", "KY", "CF", "TD", "CL", "CN", "CX", "CC", "CO", "KM", "CG", "CD", "CK", "CR", "CI", "HR", "CU", "CW", "CY", "CZ", "DK", "DJ", "DM", "DO", "EC", "EG", "SV", "GQ", "ER", "EE", "SZ", "ET", "FK", "FO", "FJ", "FI", "FR", "GF", "PF", "TF", "GA", "GM", "GE", "DE", "GH", "GI", "GR", "GL", "GD", "GP", "GU", "GT", "GG", "GN", "GW", "GY", "HT", "HM", "VA", "HN", "HK", "HU", "IS", "IN", "ID", "IR", "IQ", "IE", "IM", "IL", "IT", "JM", "JP", "JE", "JO", "KZ", "KE", "KI", "KP", "KR", "KW", "KG", "LA", "LV", "LB", "LS", "LR", "LY", "LI", "LT", "LU", "MO", "MG", "MW", "MY", "MV", "ML", "MT", "MH", "MQ", "MR", "MU", "YT", "MX", "FM", "MD", "MC", "MN", "ME", "MS", "MA", "MZ", "MM", "NA", "NR", "NP", "NL", "NC", "NZ", "NI", "NE", "NG", "NU", "NF", "MK", "MP", "NO", "OM", "PK", "PW", "PS", "PA", "PG", "PY", "PE", "PH", "PN", "PL", "PT", "PR", "QA", "RE", "RO", "RU", "RW", "BL", "SH", "KN", "LC", "MF", "PM", "VC", "WS", "SM", "ST", "SA", "SN", "RS", "SC", "SL", "SG", "SX", "SK", "SI", "SB", "SO", "ZA", "GS", "SS", "ES", "LK", "SD", "SR", "SJ", "SE", "CH", "SY", "TW", "TJ", "TZ", "TH", "TL", "TG", "TK", "TO", "TT", "TN", "TR", "TM", "TC", "TV", "UG", "UA", "AE", "GB", "US", "UM", "UY", "UZ", "VU", "VE", "VN", "VG", "VI", "WF", "EH", "YE", "ZM", "ZW"];
@@ -180,6 +180,10 @@ const LICENCE_TYPE_OPTIONS = [
   "Agricultural License",
   "Crafts License",
   "Tourism License",
+  "Business License",
+  "Economic License",
+  "Trading License",
+  "Service License",
 ];
 const LEGACY_LICENCE_TYPE_LABELS = {
   commercial: "Commercial License",
@@ -188,6 +192,10 @@ const LEGACY_LICENCE_TYPE_LABELS = {
   agricultural: "Agricultural License",
   crafts: "Crafts License",
   tourism: "Tourism License",
+  business: "Business License",
+  economic: "Economic License",
+  trading: "Trading License",
+  service: "Service License",
 };
 
 function normalizeLicenceTypeLabel(value) {
@@ -294,6 +302,7 @@ export default function AddClient() {
     clientType: "", fileNo: "", legalName: "", tradeName: "", fye: "Jan - Dec", jurisdiction: "Mainland", assigned: "",
     country: "United Arab Emirates", emirate: "Dubai", street: "", poBox: "", postalCode: "", differentAddress: false, correspondence: "",
     vatTrn: "", vatStatus: "Registered", vatDate: "", vatDeregDate: "", vatFreq: "Jan-Mar", vatRegistrationTask: "", vatRegistrationTaskId: "", ctTin: "", ctStatus: "Not Registered", ctDate: "", ctDeregDate: "", ctRegistrationTask: "", ctRegistrationTaskId: "", group: "", newGroup: "",
+    bankCountry: "United Arab Emirates", bankIban: "", bankName: "", bankAccountHolderName: "", bankBranchName: "", bankAccountNumber: "",
   });
   const setForm = (val) => { setIsDirty(true); setFormData(val); };
   const vatFilingFrequencyOptions = useMemo(() => getVatFilingFrequencyOptions(form.fye), [form.fye]);
@@ -303,7 +312,10 @@ export default function AddClient() {
   const isCtDeregistered = form.ctStatus === "Deregistered";
   const [vatHistory, setVatHistory] = useState([]);
   const [ctHistory, setCtHistory] = useState([]);
-  const [licences, setLicencesRaw] = useState([{ number: "", issue: "", expiry: "", authority: "", type: "", email: "", documentUrl: "", documentName: "", documentFile: null, documents: [], persisted: false }]);
+  const [vatDocuments, setVatDocuments] = useState([]);
+  const [ctDocuments, setCtDocuments] = useState([]);
+  const [bankDocuments, setBankDocuments] = useState([]);
+  const [licences, setLicencesRaw] = useState([{ number: "", issue: "", expiry: "", authority: "", type: "", email: "", documentUrl: "", documentName: "", documentFile: null, documents: [], persisted: false, businessActivity: "" }]);
   const setLicences = (val) => { setIsDirty(true); setLicencesRaw(val); };
 
   const [contacts, setContactsRaw] = useState([{
@@ -544,9 +556,18 @@ export default function AddClient() {
         ctRegistrationTaskId: nextCtRegistrationTaskId,
         group: client.group?._id || client.group || "",
         newGroup: "",
+        bankCountry: client.bankDetails?.country || "United Arab Emirates",
+        bankIban: client.bankDetails?.iban || "",
+        bankName: client.bankDetails?.bankName || "",
+        bankAccountHolderName: client.bankDetails?.accountHolderName || "",
+        bankBranchName: client.bankDetails?.branchName || "",
+        bankAccountNumber: client.bankDetails?.accountNumber || "",
       });
       setVatHistory(client.vatDetails?.history || []);
       setCtHistory(client.ctDetails?.history || []);
+      setVatDocuments(mapExistingDocuments(client.vatDetails?.documents));
+      setCtDocuments(mapExistingDocuments(client.ctDetails?.documents));
+      setBankDocuments(mapExistingDocuments(client.bankDetails?.documents));
       const createdTaskKey = createdRegistrationTask?.taskMongoId ? `${id}:${createdRegistrationTask.taxType}:${createdRegistrationTask.taskMongoId}` : "";
       if (createdTaskKey && handledCreatedRegistrationTaskRef.current !== createdTaskKey) {
         handledCreatedRegistrationTaskRef.current = createdTaskKey;
@@ -589,11 +610,11 @@ export default function AddClient() {
       }
       const clientFields = client.customFields || {};
       setCustomFieldValuesRaw(clientFields);
-
+ 
       // Identify which dynamic fields have values and should be "selected"
       const dynamicKeys = Object.keys(clientFields);
       setSelectedFieldKeys(dynamicKeys);
-
+ 
       setLicencesRaw((client.tradeLicences || []).length ? client.tradeLicences.map((licence) => ({
         number: licence.licenceNumber || "",
         issue: licence.issueDate?.slice?.(0, 10) || "",
@@ -601,12 +622,13 @@ export default function AddClient() {
         authority: licence.issuingAuthority || "",
         type: normalizeLicenceTypeLabel(licence.licenceType),
         email: licence.officialEmail || "",
+        businessActivity: licence.businessActivity || "",
         documentUrl: licence.documentUrl || "",
         documentName: licence.documentUrl ? licence.documentUrl.split("/").pop() : "",
         documentFile: null,
         documents: mapExistingDocuments(licence.documents, licence.documentUrl),
         persisted: true,
-      })) : [{ number: "", issue: "", expiry: "", authority: "", type: "", email: "", documentUrl: "", documentName: "", documentFile: null, documents: [], persisted: false }]);
+      })) : [{ number: "", issue: "", expiry: "", authority: "", type: "", email: "", businessActivity: "", documentUrl: "", documentName: "", documentFile: null, documents: [], persisted: false }]);
       const loadedPersons = client.contactPersons || [];
       const primaryIdx = loadedPersons.findIndex((person) => person.isPrimary);
       setPrimaryContactIndex(primaryIdx >= 0 ? primaryIdx : 0);
@@ -794,6 +816,15 @@ export default function AddClient() {
       }));
     }
     if (client.attachments) setAttachments(mapAttachmentRows(client.attachments));
+    if (client.vatDetails?.documents) {
+      setVatDocuments(mapExistingDocuments(client.vatDetails.documents));
+    }
+    if (client.ctDetails?.documents) {
+      setCtDocuments(mapExistingDocuments(client.ctDetails.documents));
+    }
+    if (client.bankDetails?.documents) {
+      setBankDocuments(mapExistingDocuments(client.bankDetails.documents));
+    }
   };
 
   const patchLicence = (index, values) => {
@@ -885,6 +916,65 @@ export default function AddClient() {
       toast.error(error.response?.data?.message || "Contact document upload failed.");
     } finally {
       setIsUploading(false);
+    }
+  }
+
+  async function uploadNonIndexedDocuments(clientId, section, files) {
+    const uploadedFiles = await uploadFilesToSignedUrls(files);
+    const updatedClient = await uploadDocument(clientId, {
+      uploadedFiles,
+      section,
+      description: `${section === "bankDetails" ? "Bank" : section === "vatCertificate" ? "VAT" : "CT"} document`,
+    });
+    applyClientDocuments(updatedClient);
+  }
+
+  async function handleNonIndexedDocument(section, files) {
+    const selected = Array.from(files || []);
+    if (!selected.length) return;
+    const shouldStage = !isEditMode;
+    
+    let setDocs;
+    if (section === "vatCertificate") setDocs = setVatDocuments;
+    else if (section === "ctCertificate") setDocs = setCtDocuments;
+    else if (section === "bankDetails") setDocs = setBankDocuments;
+    
+    if (shouldStage) {
+      setDocs((current) => [...current, ...selected.map(toPendingDocument)]);
+      toast.success("Document added. Save the client to upload it.");
+      return;
+    }
+    
+    setIsUploading(true);
+    try {
+      await uploadNonIndexedDocuments(id, section, selected);
+      toast.success("Document uploaded successfully.");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Document upload failed.");
+    } finally {
+      setIsUploading(false);
+    }
+  }
+
+  async function removeNonIndexedDocument(section, document) {
+    let setDocs;
+    if (section === "vatCertificate") setDocs = setVatDocuments;
+    else if (section === "ctCertificate") setDocs = setCtDocuments;
+    else if (section === "bankDetails") setDocs = setBankDocuments;
+
+    if (!document.saved) {
+      setDocs((current) => current.filter((entry) => entry.id !== document.id));
+      return;
+    }
+    try {
+      const updatedClient = await deleteDocument(id, section, undefined, document.id || "legacy", {
+        url: document.url || "",
+        key: document.key || "",
+      });
+      applyClientDocuments(updatedClient);
+      toast.success("Document deleted.");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Unable to delete document.");
     }
   }
 
@@ -1110,6 +1200,7 @@ export default function AddClient() {
     try {
       const includeTradeLicences = !continueToNext || tab >= 1;
       const includeContactPersons = !continueToNext || tab >= 2;
+      const includeBankDetails = !continueToNext || tab >= 4;
       const preparedTradeLicences = includeTradeLicences
         ? licences
           .map((licence, originalIndex) => ({ licence, originalIndex }))
@@ -1153,6 +1244,16 @@ export default function AddClient() {
           registrationTaskId: form.ctRegistrationTaskId || undefined,
         };
       }
+      if (includeBankDetails) {
+        payload.bankDetails = {
+          country: form.bankCountry,
+          iban: form.bankIban,
+          bankName: form.bankName,
+          accountHolderName: form.bankAccountHolderName,
+          branchName: form.bankBranchName,
+          accountNumber: form.bankAccountNumber,
+        };
+      }
       if (includeTradeLicences) {
         payload.tradeLicences = preparedTradeLicences
           .map(({ licence }) => ({
@@ -1162,6 +1263,7 @@ export default function AddClient() {
             issuingAuthority: licence.authority,
             licenceType: licence.type?.toLowerCase() || "",
             officialEmail: licence.email,
+            businessActivity: licence.businessActivity,
             documentUrl: licence.documentUrl || undefined,
           }));
       }
@@ -1191,7 +1293,7 @@ export default function AddClient() {
         }));
       }
       payload.customFields = Object.fromEntries(Object.entries(customFieldValues).filter(([k]) => selectedFieldKeys.includes(k)));
-      const includeAttachments = !continueToNext || tab >= 7;
+      const includeAttachments = !continueToNext || tab >= 8;
       const pendingAttachments = includeAttachments
         ? attachments.filter((attachment) => !attachment.saved && attachment.file)
         : [];
@@ -1206,6 +1308,15 @@ export default function AddClient() {
           contact.passportDocuments?.some((document) => !document.saved && document.file) ? { index, files: contact.passportDocuments.filter((document) => !document.saved && document.file).map((document) => document.file), section: "passport" } : null,
         ].filter(Boolean)))
         : [];
+      const pendingVatDocuments = includeVatCt
+        ? vatDocuments.filter((doc) => !doc.saved && doc.file).map((doc) => doc.file)
+        : [];
+      const pendingCtDocuments = includeVatCt
+        ? ctDocuments.filter((doc) => !doc.saved && doc.file).map((doc) => doc.file)
+        : [];
+      const pendingBankDocuments = includeBankDetails
+        ? bankDocuments.filter((doc) => !doc.saved && doc.file).map((doc) => doc.file)
+        : [];
       if (isEditMode) {
         const updatedClient = await updateClient(id, payload);
         applyClientDocuments(updatedClient);
@@ -1218,6 +1329,15 @@ export default function AddClient() {
           for (const document of pendingContactDocuments) {
             await uploadContactDocuments(id, document.index, document.files, document.section);
           }
+        }
+        if (pendingVatDocuments.length) {
+          await uploadNonIndexedDocuments(id, "vatCertificate", pendingVatDocuments);
+        }
+        if (pendingCtDocuments.length) {
+          await uploadNonIndexedDocuments(id, "ctCertificate", pendingCtDocuments);
+        }
+        if (pendingBankDocuments.length) {
+          await uploadNonIndexedDocuments(id, "bankDetails", pendingBankDocuments);
         }
         setIsDirty(false);
         toast.success(continueToNext ? "Progress saved." : "Client updated successfully.");
@@ -1237,6 +1357,15 @@ export default function AddClient() {
             await uploadContactDocuments(createdClientId, document.index, document.files, document.section);
           }
         }
+        if (pendingVatDocuments.length) {
+          await uploadNonIndexedDocuments(createdClientId, "vatCertificate", pendingVatDocuments);
+        }
+        if (pendingCtDocuments.length) {
+          await uploadNonIndexedDocuments(createdClientId, "ctCertificate", pendingCtDocuments);
+        }
+        if (pendingBankDocuments.length) {
+          await uploadNonIndexedDocuments(createdClientId, "bankDetails", pendingBankDocuments);
+        }
         if (pendingAttachments.length) {
           const groupedByDescription = pendingAttachments.reduce((acc, attachment) => {
             const key = attachment.description || "";
@@ -1252,7 +1381,7 @@ export default function AddClient() {
           if (updatedClient?.attachments) setAttachments(mapAttachmentRows(updatedClient.attachments));
         }
         setIsDirty(false);
-        toast.success(continueToNext ? "Progress saved." : (pendingAttachments.length || pendingLicenceDocuments.length || pendingContactDocuments.length ? "Client created and documents uploaded." : "Client created successfully."));
+        toast.success(continueToNext ? "Progress saved." : (pendingAttachments.length || pendingLicenceDocuments.length || pendingContactDocuments.length || pendingVatDocuments.length || pendingCtDocuments.length || pendingBankDocuments.length ? "Client created and documents uploaded." : "Client created successfully."));
         // ── Auto-link: silently link the originating visit to this new client ──
         if (fromVisitId && createdClientId && !continueToNext) {
           clientVisitService.update(fromVisitId, {
@@ -1347,11 +1476,12 @@ export default function AddClient() {
                   userSearch={userSearch}
                   setUserSearch={setUserSearch}
                   isUserSearchLoading={isUserSearchLoading}
+                  isEditMode={isEditMode}
                 />
               </fieldset>
             )}
             {tab === 1 && (
-              <fieldset disabled={isViewMode} className={isViewMode ? "opacity-80" : ""}>
+              <div className={isViewMode ? "opacity-80" : ""}>
                 <Repeat title="Trade Licence" items={licences} setItems={setLicences} blank={{
                   number: "",
                   issue: "",
@@ -1359,6 +1489,7 @@ export default function AddClient() {
                   authority: "",
                   type: "",
                   email: "",
+                  businessActivity: "",
                   documentUrl: "",
                   documentName: "",
                   documentFile: null,
@@ -1376,48 +1507,64 @@ export default function AddClient() {
                       ? [lic.type, ...LICENCE_TYPE_OPTIONS]
                       : LICENCE_TYPE_OPTIONS;
 
-                    return <div className="grid gap-3 md:grid-cols-3">
-                      {/* licence number */}
-                      <Field label="Licence Number*" field={`licence-number-${i}`}>
-                        <input className="input" value={lic.number} onChange={(e) => patch(i, { number: e.target.value })} />
-                      </Field>
+                    return (
+                      <div className="space-y-4">
+                        <fieldset disabled={isViewMode} className="grid gap-3 md:grid-cols-3">
+                          {/* licence number */}
+                          <Field label="Licence Number*" field={`licence-number-${i}`}>
+                            <input className="input" value={lic.number} onChange={(e) => patch(i, { number: e.target.value })} />
+                          </Field>
 
-                      {/* Issue date */}
-                      <Field label="Issue Date" field={`licence-issue-${i}`}>
-                        <input className="input" type="date" value={lic.issue} onChange={(e) => patch(i, { issue: e.target.value })} />
-                      </Field>
+                          {/* Issue date */}
+                          <Field label="Issue Date" field={`licence-issue-${i}`}>
+                            <input className="input" type="date" value={lic.issue} onChange={(e) => patch(i, { issue: e.target.value })} />
+                          </Field>
 
-                      {/* Expiry date */}
-                      <Field label="Expiry Date" field={`licence-expiry-${i}`}>
-                        <input className="input" type="date" value={lic.expiry} onChange={(e) => patch(i, { expiry: e.target.value })} />
-                      </Field>
+                          {/* Expiry date */}
+                          <Field label="Expiry Date" field={`licence-expiry-${i}`}>
+                            <input className="input" type="date" value={lic.expiry} onChange={(e) => patch(i, { expiry: e.target.value })} />
+                          </Field>
 
-                      {/* Issuing Authority */}
-                      <Field label="Issuing Authority" field={`licence-authority-${i}`}>
-                        <SearchableSelect id={`licence-authority-${i}`} value={lic.authority} options={filteredAuthorityOptions} searchValue={authoritySearch} onSearchChange={(value) => setAuthoritySearch(i, value)} onChange={(value) => patch(i, { authority: value })} getLabel={(option) => option.label} placeholder="Select Issuing Authority" searchPlaceholder="Search authority..." loading={false} emptyLabel="No matching authority" />
-                      </Field>
+                          {/* Issuing Authority */}
+                          <Field label="Issuing Authority" field={`licence-authority-${i}`}>
+                            <SearchableSelect id={`licence-authority-${i}`} value={lic.authority} options={filteredAuthorityOptions} searchValue={authoritySearch} onSearchChange={(value) => setAuthoritySearch(i, value)} onChange={(value) => patch(i, { authority: value })} getLabel={(option) => option.label} placeholder="Select Issuing Authority" searchPlaceholder="Search authority..." loading={false} emptyLabel="No matching authority" />
+                          </Field>
 
-                      {/* Licence Type  */}
-                      <Field label="Licence Type*" field={`licence-type-${i}`}>
-                        <select className="input" value={lic.type} onChange={(e) => patch(i, { type: e.target.value })}>
-                          <option value="">Select Licence Type</option>{licenceTypeOptions.map((option) => <option key={option} value={option}>{option}</option>)}</select>
-                      </Field>
+                          {/* Licence Type  */}
+                          <Field label="Licence Type*" field={`licence-type-${i}`}>
+                            <select className="input" value={lic.type} onChange={(e) => patch(i, { type: e.target.value })}>
+                              <option value="">Select Licence Type</option>{licenceTypeOptions.map((option) => <option key={option} value={option}>{option}</option>)}</select>
+                          </Field>
 
-                      {/* Offical Email */}
-                      <Field label="Official Email" field={`licence-email-${i}`}><input className="input" value={lic.email} onChange={(e) => patch(i, { email: e.target.value })} /></Field>
+                          {/* Offical Email */}
+                          <Field label="Official Email" field={`licence-email-${i}`}><input className="input" value={lic.email} onChange={(e) => patch(i, { email: e.target.value })} /></Field>
 
-                      {/* upload trade licence document */}
-                      <div className="md:col-span-3">
-                        <DocumentUploadZone id={`trade-licence-upload-${i}`} title="Upload trade licence documents" subtitle="PDF, JPG, PNG, DOCX, XLSX" documents={lic.documents || []} canDelete={["admin", "manager"].includes(currentUser?.role)} isUploading={isUploading} onFiles={(files) => handleTradeLicenceFile(i, files)} onDeleteDocument={(document) => removeTradeLicenceDocument(i, document)} />
+                          {/* Business Activity Details */}
+                          <div className="md:col-span-3">
+                            <Field label="Business Activity Details" field={`licence-activity-${i}`}>
+                              <textarea
+                                className="input textarea min-h-[80px]"
+                                placeholder="Describe business activities..."
+                                value={lic.businessActivity || ""}
+                                onChange={(e) => patch(i, { businessActivity: e.target.value })}
+                              />
+                            </Field>
+                          </div>
+                        </fieldset>
+
+                        {/* upload trade licence document */}
+                        <div className="md:col-span-3">
+                          <DocumentUploadZone id={`trade-licence-upload-${i}`} title="Upload trade licence documents" subtitle="PDF, JPG, PNG, DOCX, XLSX" documents={lic.documents || []} canDelete={["admin", "manager"].includes(currentUser?.role)} isUploading={isUploading} onFiles={(files) => handleTradeLicenceFile(i, files)} onDeleteDocument={(document) => removeTradeLicenceDocument(i, document)} isViewMode={isViewMode} />
+                        </div>
                       </div>
-                    </div>;
+                    );
                   }} />
-              </fieldset>
+              </div>
             )}
              
             {/* Contact person page */}
             {tab === 2 && (
-              <fieldset disabled={isViewMode} className={isViewMode ? "opacity-80" : ""}>
+              <div className={isViewMode ? "opacity-80" : ""}>
                 <Repeat
                   title="Contact Person"
                   items={contacts}
@@ -1448,137 +1595,138 @@ export default function AddClient() {
                            persisted: false }}
 
                   render={(c, i, patch) => (
-                    <div className="grid gap-3 md:grid-cols-3">
+                    <div className="space-y-4">
+                      <fieldset disabled={isViewMode} className="grid gap-3 md:grid-cols-3">
+                        {/* full Name */}
+                        <Field label="Full Name*" field={`contact-name-${i}`}>
+                          <input className="input" value={c.name} onChange={(e) => patch(i, { name: e.target.value })} />
+                        </Field>
 
-                      {/* full Name */}
-                      <Field label="Full Name*" field={`contact-name-${i}`}>
-                        <input className="input" value={c.name} onChange={(e) => patch(i, { name: e.target.value })} />
-                      </Field>
+                        {/* Designation */}
+                        <Field label="Designation" field={`contact-designation-${i}`}>
+                          <input className="input" value={c.designation} onChange={(e) => patch(i, { designation: e.target.value })} />
+                        </Field>
 
-                      {/* Designation */}
-                      <Field label="Designation" field={`contact-designation-${i}`}>
-                        <input className="input" value={c.designation} onChange={(e) => patch(i, { designation: e.target.value })} />
-                      </Field>
+                        {/* Email */}
+                        <Field label="Email*" field={`contact-email-${i}`}>
+                          <input className="input" type="email" inputMode="email" value={c.email} onChange={(e) => patch(i, { email: e.target.value })} />
+                        </Field>
 
-                      {/* Email */}
-                      <Field label="Email*" field={`contact-email-${i}`}>
-                        <input className="input" type="email" inputMode="email" value={c.email} onChange={(e) => patch(i, { email: e.target.value })} />
-                      </Field>
+                        {/* mobile number with country code */}
+                        <Field label="Mobile*">
+                          <div className="flex gap-2">
+                            <select id={`contact-code-${i}`} name={`contactCode${i}`} className="input w-44" value={c.code} onChange={(e) => patch(i, { code: e.target.value })}>
+                              <option value="">Code</option>
+                              {DIAL_CODE_OPTIONS.map((option) => (
+                                <option key={option.value} value={option.value}>{option.label}</option>
+                              ))}
+                            </select>
 
-                      {/* mobile number with country code */}
-                      <Field label="Mobile*">
-                        <div className="flex gap-2">
-                          <select id={`contact-code-${i}`} name={`contactCode${i}`} className="input w-44" value={c.code} onChange={(e) => patch(i, { code: e.target.value })}>
-                            <option value="">Code</option>
-                            {DIAL_CODE_OPTIONS.map((option) => (
-                              <option key={option.value} value={option.value}>{option.label}</option>
-                            ))}
-                          </select>
-
-                          <input
-                            id={`contact-mobile-${i}`}
-                            name={`contactMobile${i}`}
-                            className="input"
-                            value={c.mobile}
-                            onChange={(e) => patch(i, { mobile: normalizePhoneNumber(e.target.value) })}
-                            placeholder={getPhoneNumberSpec(c.code).placeholder}
-                            inputMode="numeric"
-                          />
-                        </div>
-                      </Field>
-
-                      {/* WhatsApp Number */}
-                      <Field label="WhatsApp Number" field={`contact-whatsapp-${i}`}>
-                        <input className="input" value={c.whatsapp} onChange={(e) => patch(i, { whatsapp: e.target.value })} />
-                      </Field>
-
-                      {/* Alternate Email */}
-                      <Field label="Alternate Email" field={`contact-alternate-${i}`}>
-                        <input className="input" value={c.alternate} onChange={(e) => patch(i, { alternate: e.target.value })} />
-                      </Field>
-
-                      {/* Offical contact */}
-                      <div className="flex flex-wrap items-center gap-4">
-                        <label className="flex items-center gap-2 font-bold" htmlFor={`contact-primary-${i}`}>
-                          <input
-                            id={`contact-primary-${i}`}
-                            name={`contactPrimary${i}`}
-                            type="checkbox"
-                            checked={c.primary}
-                            onChange={(e) => patch(i, { primary: e.target.checked })}
-                          />
-                          Official Contact
-                        </label>
-                               
-                        {/* Primary contact radio */}
-                        <label className="flex items-center gap-2 font-bold text-[#1e3a8a]" htmlFor={`contact-is-primary-${i}`}>
-                          <input
-                            id={`contact-is-primary-${i}`}
-                            name="primaryContact"
-                            type="radio"
-                            checked={primaryContactIndex === i}
-                            onChange={() => setPrimaryContactIndex(i)}
-                            className="accent-[#1e3a8a]"
-                          />
-                          Primary Contact
-                        </label>
-                      </div>
-                      
-                      {c.primary && (
-                        <>
-
-                          {/* Emirates Id Number */}
-                          <Field label="Emirates ID Number" field={`contact-eid-${i}`}>
-                            <input className="input" placeholder="784-XXXX-XXXXXXX-X" value={c.eid} onChange={(e) => patch(i, { eid: formatEmiratesIdInput(e.target.value) })} />
-                          </Field>
-
-                          {/* Emiratee Id Issue Date */}
-                          <Field label="Emirates ID Issue Date" field={`contact-eid-issue-${i}`}>
-                            <input className="input" type="date" value={c.eidIssue} onChange={(e) => patch(i, { eidIssue: e.target.value })} />
-                          </Field>
-
-                          {/* Emirates ID Expiry */}
-                          <Field label="Emirates ID Expiry" field={`contact-eid-expiry-${i}`}>
-                            <input className="input" type="date" value={c.eidExpiry} onChange={(e) => patch(i, { eidExpiry: e.target.value })} />
-                          </Field>
-
-                          {/* Passport Number */}
-                          <Field label="Passport Number" field={`contact-passport-${i}`}>
-                            <input className="input" value={c.passport} onChange={(e) => patch(i, { passport: e.target.value })} />
-                          </Field>
-
-                          {/* Passport Issue Date */}
-                          <Field label="Passport Issue Date" field={`contact-passport-issue-${i}`}>
-                            <input className="input" type="date" value={c.passportIssue} onChange={(e) => patch(i, { passportIssue: e.target.value })} />
-                          </Field>
-
-                          {/* Passport Expiry */}
-                          <Field label="Passport Expiry" field={`contact-passport-expiry-${i}`}>
-                            <input className="input" type="date" value={c.passportExpiry} onChange={(e) => patch(i, { passportExpiry: e.target.value })} />
-                          </Field>
-
-                          {/* Passport Issuing Country */}
-                          <Field label="Passport Issuing Country" field={`contact-passport-country-${i}`}>
-                            <>
-                            <input className="input" list="passport-issuing-countries" value={c.issuingCountry} onChange={(e) => patch(i, { issuingCountry: e.target.value })} />
-                            <datalist id="passport-issuing-countries">{countries.map((country) => <option key={country} value={country} />)}</datalist>
-                            </>
-                          </Field>
-
-
-                          <div className="md:col-span-3 grid gap-3 md:grid-cols-2">
-                            {/* upload Emirates Id documents */}
-                            <DocumentUploadZone id={`contact-eid-upload-${i}`} title="Upload Emirates ID documents" subtitle="PDF, JPG, PNG, DOCX, XLSX" documents={c.eidDocuments || []} canDelete={["admin", "manager"].includes(currentUser?.role)} isUploading={isUploading} onFiles={(files) => handleContactDocument(i, files, "emiratesId")} onDeleteDocument={(document) => removeContactDocument(i, "emiratesId", document)} />
-
-                            {/* upload passport documents */}
-                            <DocumentUploadZone id={`contact-passport-upload-${i}`} title="Upload passport documents" subtitle="PDF, JPG, PNG, DOCX, XLSX" documents={c.passportDocuments || []} canDelete={["admin", "manager"].includes(currentUser?.role)} isUploading={isUploading} onFiles={(files) => handleContactDocument(i, files, "passport")} onDeleteDocument={(document) => removeContactDocument(i, "passport", document)} />
+                            <input
+                              id={`contact-mobile-${i}`}
+                              name={`contactMobile${i}`}
+                              className="input"
+                              value={c.mobile}
+                              onChange={(e) => patch(i, { mobile: normalizePhoneNumber(e.target.value) })}
+                              placeholder={getPhoneNumberSpec(c.code).placeholder}
+                              inputMode="numeric"
+                            />
                           </div>
-                        </>
+                        </Field>
+
+                        {/* WhatsApp Number */}
+                        <Field label="WhatsApp Number" field={`contact-whatsapp-${i}`}>
+                          <input className="input" value={c.whatsapp} onChange={(e) => patch(i, { whatsapp: e.target.value })} />
+                        </Field>
+
+                        {/* Alternate Email */}
+                        <Field label="Alternate Email" field={`contact-alternate-${i}`}>
+                          <input className="input" value={c.alternate} onChange={(e) => patch(i, { alternate: e.target.value })} />
+                        </Field>
+
+                        {/* Offical contact */}
+                        <div className="flex flex-wrap items-center gap-4">
+                          <label className="flex items-center gap-2 font-bold" htmlFor={`contact-primary-${i}`}>
+                            <input
+                              id={`contact-primary-${i}`}
+                              name={`contactPrimary${i}`}
+                              type="checkbox"
+                              checked={c.primary}
+                              onChange={(e) => patch(i, { primary: e.target.checked })}
+                            />
+                            Official Contact
+                          </label>
+                                 
+                          {/* Primary contact radio */}
+                          <label className="flex items-center gap-2 font-bold text-[#1e3a8a]" htmlFor={`contact-is-primary-${i}`}>
+                            <input
+                              id={`contact-is-primary-${i}`}
+                              name="primaryContact"
+                              type="radio"
+                              checked={primaryContactIndex === i}
+                              onChange={() => setPrimaryContactIndex(i)}
+                              className="accent-[#1e3a8a]"
+                            />
+                            Primary Contact
+                          </label>
+                        </div>
+                        
+                        {c.primary && (
+                          <>
+                            {/* Emirates Id Number */}
+                            <Field label="Emirates ID Number" field={`contact-eid-${i}`}>
+                              <input className="input" placeholder="784-XXXX-XXXXXXX-X" value={c.eid} onChange={(e) => patch(i, { eid: formatEmiratesIdInput(e.target.value) })} />
+                            </Field>
+
+                            {/* Emiratee Id Issue Date */}
+                            <Field label="Emirates ID Issue Date" field={`contact-eid-issue-${i}`}>
+                              <input className="input" type="date" value={c.eidIssue} onChange={(e) => patch(i, { eidIssue: e.target.value })} />
+                            </Field>
+
+                            {/* Emirates ID Expiry */}
+                            <Field label="Emirates ID Expiry" field={`contact-eid-expiry-${i}`}>
+                              <input className="input" type="date" value={c.eidExpiry} onChange={(e) => patch(i, { eidExpiry: e.target.value })} />
+                            </Field>
+
+                            {/* Passport Number */}
+                            <Field label="Passport Number" field={`contact-passport-${i}`}>
+                              <input className="input" value={c.passport} onChange={(e) => patch(i, { passport: e.target.value })} />
+                            </Field>
+
+                            {/* Passport Issue Date */}
+                            <Field label="Passport Issue Date" field={`contact-passport-issue-${i}`}>
+                              <input className="input" type="date" value={c.passportIssue} onChange={(e) => patch(i, { passportIssue: e.target.value })} />
+                            </Field>
+
+                            {/* Passport Expiry */}
+                            <Field label="Passport Expiry" field={`contact-passport-expiry-${i}`}>
+                              <input className="input" type="date" value={c.passportExpiry} onChange={(e) => patch(i, { passportExpiry: e.target.value })} />
+                            </Field>
+
+                            {/* Passport Issuing Country */}
+                            <Field label="Passport Issuing Country" field={`contact-passport-country-${i}`}>
+                              <>
+                              <input className="input" list="passport-issuing-countries" value={c.issuingCountry} onChange={(e) => patch(i, { issuingCountry: e.target.value })} />
+                              <datalist id="passport-issuing-countries">{countries.map((country) => <option key={country} value={country} />)}</datalist>
+                              </>
+                            </Field>
+                          </>
+                        )}
+                      </fieldset>
+
+                      {c.primary && (
+                        <div className="md:col-span-3 grid gap-3 md:grid-cols-2">
+                          {/* upload Emirates Id documents */}
+                          <DocumentUploadZone id={`contact-eid-upload-${i}`} title="Upload Emirates ID documents" subtitle="PDF, JPG, PNG, DOCX, XLSX" documents={c.eidDocuments || []} canDelete={["admin", "manager"].includes(currentUser?.role)} isUploading={isUploading} onFiles={(files) => handleContactDocument(i, files, "emiratesId")} onDeleteDocument={(document) => removeContactDocument(i, "emiratesId", document)} isViewMode={isViewMode} />
+
+                          {/* upload passport documents */}
+                          <DocumentUploadZone id={`contact-passport-upload-${i}`} title="Upload passport documents" subtitle="PDF, JPG, PNG, DOCX, XLSX" documents={c.passportDocuments || []} canDelete={["admin", "manager"].includes(currentUser?.role)} isUploading={isUploading} onFiles={(files) => handleContactDocument(i, files, "passport")} onDeleteDocument={(document) => removeContactDocument(i, "passport", document)} isViewMode={isViewMode} />
+                        </div>
                       )}
                     </div>
                   )}
                 />
-              </fieldset>
+              </div>
             )}
 
 
@@ -1702,6 +1850,21 @@ export default function AddClient() {
                     </div>
                   ) : null}
                 </fieldset>
+                {shouldShowVatRegistrationFields && (
+                  <div className="md:col-span-2 mt-2">
+                    <DocumentUploadZone
+                      id="vat-certificate-upload"
+                      title="Upload VAT Certificate"
+                      subtitle="PDF, JPG, PNG, DOCX, XLSX"
+                      documents={vatDocuments || []}
+                      canDelete={["admin", "manager"].includes(currentUser?.role)}
+                      isUploading={isUploading}
+                      onFiles={(files) => handleNonIndexedDocument("vatCertificate", files)}
+                      onDeleteDocument={(document) => removeNonIndexedDocument("vatCertificate", document)}
+                      isViewMode={isViewMode}
+                    />
+                  </div>
+                )}
 
                 <RegistrationHistory
                   history={vatHistory}
@@ -1818,6 +1981,21 @@ export default function AddClient() {
                     </div>
                   ) : null}
                 </fieldset>
+                {shouldShowCtRegistrationFields && (
+                  <div className="md:col-span-2 mt-2">
+                    <DocumentUploadZone
+                      id="ct-certificate-upload"
+                      title="Upload CT Certificate"
+                      subtitle="PDF, JPG, PNG, DOCX, XLSX"
+                      documents={ctDocuments || []}
+                      canDelete={["admin", "manager"].includes(currentUser?.role)}
+                      isUploading={isUploading}
+                      onFiles={(files) => handleNonIndexedDocument("ctCertificate", files)}
+                      onDeleteDocument={(document) => removeNonIndexedDocument("ctCertificate", document)}
+                      isViewMode={isViewMode}
+                    />
+                  </div>
+                )}
 
                 <RegistrationHistory
                   history={ctHistory}
@@ -1828,6 +2006,45 @@ export default function AddClient() {
               </div>
             )}
             {tab === 4 && (
+              <div className="grid gap-3 md:grid-cols-2">
+                <fieldset disabled={isViewMode} className={`md:col-span-2 grid gap-3 md:grid-cols-2 ${isViewMode ? "opacity-80" : ""}`}>
+                  <Field label="Country" field="bank-country">
+                    <input className="input" list="bank-countries" value={form.bankCountry || ""} onChange={(e) => update("bankCountry", e.target.value)} />
+                    <datalist id="bank-countries">{countries.map((country) => <option key={country} value={country} />)}</datalist>
+                  </Field>
+                  <Field label="IBAN" field="bank-iban">
+                    <input className="input" placeholder="International Bank Account Number" value={form.bankIban || ""} onChange={(e) => update("bankIban", e.target.value)} />
+                  </Field>
+                  <Field label="Bank Name" field="bank-name">
+                    <input className="input" placeholder="Bank Name" value={form.bankName || ""} onChange={(e) => update("bankName", e.target.value)} />
+                  </Field>
+                  <Field label="Account Holder's Name" field="bank-holder-name">
+                    <input className="input" placeholder="Name of primary account holder" value={form.bankAccountHolderName || ""} onChange={(e) => update("bankAccountHolderName", e.target.value)} />
+                  </Field>
+                  <Field label="Branch Name" field="bank-branch-name">
+                    <input className="input" placeholder="Branch Name" value={form.bankBranchName || ""} onChange={(e) => update("bankBranchName", e.target.value)} />
+                  </Field>
+                  <Field label="Account Number" field="bank-account-number">
+                    <input className="input" placeholder="Account Number" value={form.bankAccountNumber || ""} onChange={(e) => update("bankAccountNumber", e.target.value)} />
+                  </Field>
+                </fieldset>
+                
+                <div className="md:col-span-2 mt-2">
+                  <DocumentUploadZone
+                    id="bank-documents-upload"
+                    title="Upload Bank documents"
+                    subtitle="PDF, JPG, PNG, DOCX, XLSX"
+                    documents={bankDocuments || []}
+                    canDelete={["admin", "manager"].includes(currentUser?.role)}
+                    isUploading={isUploading}
+                    onFiles={(files) => handleNonIndexedDocument("bankDetails", files)}
+                    onDeleteDocument={(document) => removeNonIndexedDocument("bankDetails", document)}
+                    isViewMode={isViewMode}
+                  />
+                </div>
+              </div>
+            )}
+            {tab === 5 && (
               <fieldset disabled={isViewMode} className={isViewMode ? "opacity-80" : ""}>
                 <div className="grid gap-4 md:grid-cols-2">
                   <Field label="Select existing group" field="client-group">
@@ -1868,7 +2085,7 @@ export default function AddClient() {
                 </div>
               </fieldset>
             )}
-            {tab === 5 && (
+            {tab === 6 && (
               <fieldset disabled={isViewMode} className={isViewMode ? "opacity-80" : ""}>
                 <Repeat
                   title="Portal"
@@ -1926,7 +2143,7 @@ export default function AddClient() {
                 />
               </fieldset>
             )}
-            {tab === 6 && (
+            {tab === 7 && (
               <fieldset disabled={isViewMode} className={isViewMode ? "opacity-80" : ""}>
                 <div className="space-y-6">
                   <div>
@@ -2117,10 +2334,50 @@ export default function AddClient() {
                 </div>
               </fieldset>
             )}
-            {tab === 7 && (
-              <fieldset disabled={isViewMode} className={isViewMode ? "opacity-80" : ""}>
-                <div className="space-y-3"><AttachmentUploadZone description={attachmentDescription} onDescriptionChange={setAttachmentDescription} onFiles={uploadFiles} isUploading={isUploading} /><div className="overflow-x-auto"><table className="table min-w-max"><thead><tr><th>Name</th><th>Size</th><th>Type</th><th>Description</th><th>Uploaded On</th><th>Uploaded By</th><th>Actions</th></tr></thead><tbody>{attachments.length === 0 && <tr><td colSpan={7} className="text-center text-slate-500">No attachments uploaded yet.</td></tr>}{attachments.map((a) => <tr key={a.id || a.name}><td>{a.name}</td><td>{a.size}</td><td>{a.type}</td><td>{a.description || "-"}</td><td>{a.uploadedOn}</td><td>{a.uploadedBy}</td><td><Button size="sm" variant="ghost" disabled={!a.url && !a.file} onClick={() => openDocumentFile(a)}>Open</Button> {(currentUser?.role === "admin" || !a.saved) && <Button size="sm" variant="danger" onClick={() => removeAttachment(a)}>Delete</Button>}</td></tr>)}</tbody></table></div></div>
-              </fieldset>
+            {tab === 8 && (
+              <div className="space-y-3">
+                {!isViewMode && (
+                  <AttachmentUploadZone description={attachmentDescription} onDescriptionChange={setAttachmentDescription} onFiles={uploadFiles} isUploading={isUploading} />
+                )}
+                <div className="overflow-x-auto">
+                  <table className="table min-w-max">
+                    <thead>
+                      <tr>
+                        <th>Name</th>
+                        <th>Size</th>
+                        <th>Type</th>
+                        <th>Description</th>
+                        <th>Uploaded On</th>
+                        <th>Uploaded By</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {attachments.length === 0 && (
+                        <tr>
+                          <td colSpan={7} className="text-center text-slate-500">No attachments uploaded yet.</td>
+                        </tr>
+                      )}
+                      {attachments.map((a) => (
+                        <tr key={a.id || a.name}>
+                          <td>{a.name}</td>
+                          <td>{a.size}</td>
+                          <td>{a.type}</td>
+                          <td>{a.description || "-"}</td>
+                          <td>{a.uploadedOn}</td>
+                          <td>{a.uploadedBy}</td>
+                          <td>
+                            <Button size="sm" variant="outlineBlue" disabled={!a.url && !a.file} onClick={() => openDocumentFile(a)}>Open</Button>
+                            {!isViewMode && (currentUser?.role === "admin" || !a.saved) && (
+                              <Button size="sm" variant="danger" onClick={() => removeAttachment(a)}>Delete</Button>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             )}
           </div>
         </div>
@@ -2201,37 +2458,39 @@ function AttachmentUploadZone({ description, onDescriptionChange, onFiles, isUpl
   );
 }
 
-function DocumentUploadZone({ id, title, subtitle, documents, isUploading, onFiles, onDeleteDocument, canDelete }) {
+function DocumentUploadZone({ id, title, subtitle, documents, isUploading, onFiles, onDeleteDocument, canDelete, isViewMode }) {
   const handleDrop = (event) => {
     event.preventDefault();
     onFiles(event.dataTransfer.files);
   };
   return (
     <div className="space-y-3">
-      <label
-        className={`upload-zone cursor-pointer transition hover:bg-slate-100 ${isUploading ? "pointer-events-none opacity-70" : ""}`}
-        htmlFor={id}
-        onDragOver={(event) => event.preventDefault()}
-        onDrop={handleDrop}
-      >
-        <UploadCloud className="mb-2 text-[#64748b]" size={28} />
-        <div className="text-[15px] font-extrabold text-slate-800">{isUploading ? "Uploading..." : title}</div>
-        <div className="mt-1 text-[12px] font-semibold text-slate-500">{subtitle}</div>
-        <div className="mt-2 text-[12px] font-semibold text-slate-500">You can upload multiple files here.</div>
-        <input
-          id={id}
-          name={id}
-          className="hidden"
-          type="file"
-          accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx"
-          multiple
-          onChange={(event) => {
-            onFiles(event.target.files);
-            event.target.value = "";
-          }}
-        />
-      </label>
-      <DocumentList documents={documents} canDelete={canDelete} onDeleteDocument={onDeleteDocument} />
+      {!isViewMode && (
+        <label
+          className={`upload-zone cursor-pointer transition hover:bg-slate-100 ${isUploading ? "pointer-events-none opacity-70" : ""}`}
+          htmlFor={id}
+          onDragOver={(event) => event.preventDefault()}
+          onDrop={handleDrop}
+        >
+          <UploadCloud className="mb-2 text-[#64748b]" size={28} />
+          <div className="text-[15px] font-extrabold text-slate-800">{isUploading ? "Uploading..." : title}</div>
+          <div className="mt-1 text-[12px] font-semibold text-slate-500">{subtitle}</div>
+          <div className="mt-2 text-[12px] font-semibold text-slate-500">You can upload multiple files here.</div>
+          <input
+            id={id}
+            name={id}
+            className="hidden"
+            type="file"
+            accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx"
+            multiple
+            onChange={(event) => {
+              onFiles(event.target.files);
+              event.target.value = "";
+            }}
+          />
+        </label>
+      )}
+      <DocumentList documents={documents} canDelete={canDelete && !isViewMode} onDeleteDocument={onDeleteDocument} />
     </div>
   );
 }
@@ -2261,7 +2520,7 @@ function DocumentList({ documents, canDelete, onDeleteDocument }) {
             <div className="text-[11px] font-semibold text-slate-500">{[document.size, document.uploadedOn, document.uploadedBy].filter(Boolean).join(" • ") || (document.saved ? "Uploaded" : "Pending save")}</div>
           </div>
           <div className="flex gap-2">
-            <Button size="sm" variant="ghost" disabled={!document.url && !document.file} onClick={() => openDocumentFile(document)}>Open</Button>
+            <Button size="sm" variant="outlineBlue" disabled={!document.url && !document.file} onClick={() => openDocumentFile(document)}>Open</Button>
             {((canDelete && !String(document.id || "").includes("/")) || !document.saved) && <Button size="sm" variant="danger" onClick={() => onDeleteDocument(document)}>Delete</Button>}
           </div>
         </div>
@@ -2368,7 +2627,7 @@ function SearchableSelect({ id, value, options, searchValue, onSearchChange, onC
   );
 }
 
-function Basic({ form, update, countries, users, userSearch, setUserSearch, isUserSearchLoading }) {
+function Basic({ form, update, countries, users, userSearch, setUserSearch, isUserSearchLoading, isEditMode }) {
   return (
     <div className="space-y-4">
       <div className="grid gap-3 md:grid-cols-3">
@@ -2379,7 +2638,15 @@ function Basic({ form, update, countries, users, userSearch, setUserSearch, isUs
             <option value="Natural Person">{toSentenceCase("Natural Person")}</option>
           </select>
         </Field>
-        <Field label="File No." field="client-file-no"><input className="input" value={form.fileNo} onChange={(e) => update("fileNo", e.target.value)} /></Field>
+        <Field label="File No." field="client-file-no">
+          <input
+            className={`input ${isEditMode ? "bg-slate-100 text-slate-500 cursor-not-allowed font-semibold" : ""}`}
+            placeholder={isEditMode ? "" : "Auto-generated on save"}
+            value={form.fileNo}
+            readOnly={isEditMode}
+            onChange={(e) => update("fileNo", e.target.value)}
+          />
+        </Field>
         <Field label="Legal Name*" field="client-legal-name"><input className="input" value={form.legalName} onChange={(e) => update("legalName", e.target.value)} /></Field>
         <Field label="Trade Name" field="client-trade-name"><input className="input" value={form.tradeName} onChange={(e) => update("tradeName", e.target.value)} /></Field>
         <Field label="Financial Year*" field="client-fye">

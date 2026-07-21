@@ -13,6 +13,7 @@ export const DIAL_CODE_OPTIONS = [
   { label: "Sri Lanka (+94)", value: "+94" },
   { label: "Philippines (+63)", value: "+63" },
   { label: "Singapore (+65)", value: "+65" },
+  { label: "China (+86)", value: "+86" },
   { label: "Australia (+61)", value: "+61" },
   { label: "South Africa (+27)", value: "+27" },
 ];
