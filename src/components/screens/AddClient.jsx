@@ -326,7 +326,7 @@ export default function AddClient() {
     mobile: "",
     whatsapp: "",
     alternate: "",
-    primary: true,
+    primary: false,
     eid: "",
     eidIssue: "",
     eidExpiry: "",
@@ -346,7 +346,7 @@ export default function AddClient() {
   }]);
   const setContacts = (val) => { setIsDirty(true); setContactsRaw(val); };
   // Index of the contact currently marked as Primary Contact (radio group)
-  const [primaryContactIndex, setPrimaryContactIndex] = useState(0);
+  const [primaryContactIndex, setPrimaryContactIndex] = useState(-1);
   const [portals, setPortalsRaw] = useState([blankPortal]);
   const setPortals = (val) => { setIsDirty(true); setPortalsRaw(val); };
   const [visiblePortalPasswords, setVisiblePortalPasswords] = useState({});
@@ -1657,14 +1657,13 @@ export default function AddClient() {
                             Official Contact
                           </label>
                                  
-                          {/* Primary contact radio */}
+                          {/* Primary contact checkbox */}
                           <label className="flex items-center gap-2 font-bold text-[#1e3a8a]" htmlFor={`contact-is-primary-${i}`}>
                             <input
                               id={`contact-is-primary-${i}`}
-                              name="primaryContact"
-                              type="radio"
+                              type="checkbox"
                               checked={primaryContactIndex === i}
-                              onChange={() => setPrimaryContactIndex(i)}
+                              onChange={() => setPrimaryContactIndex(primaryContactIndex === i ? -1 : i)}
                               className="accent-[#1e3a8a]"
                             />
                             Primary Contact

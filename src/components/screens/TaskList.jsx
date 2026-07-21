@@ -507,7 +507,7 @@ export default function TaskList() {
       canManage ||
       (isTaskOnly && String(task.assignedId) === String(currentUser?._id || currentUser?.id));
     const canChangeStatus = canEditTask;
-    const isStatusLocked = task.ftaStatus === "approved" || task.status === "Completed";
+    const isStatusLocked = task.ftaStatus === "approved" || (task.status === "Completed" && currentUser?.role !== "admin");
 
     return (
       <tr key={task.id}>
