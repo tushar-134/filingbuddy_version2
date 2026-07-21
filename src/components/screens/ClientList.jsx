@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useApp } from "../../context/AppContext.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useClients } from "../../hooks/useClients";
+import { useUsers } from "../../hooks/useUsers";
 import { customFieldService } from "../../services/customFieldService.js";
 import { clientService } from "../../services/clientService.js";
 import { downloadBlob } from "../../utils/adapterUtils";
@@ -17,6 +18,7 @@ import ClientDrawer from "../ui/ClientDrawer.jsx";
 import ExportModal from "../ui/ExportModal.jsx";
 import ConfirmModal from "../ui/ConfirmModal.jsx";
 import Table from "../ui/Table.jsx";
+import UserSelect from "../ui/UserSelect.jsx";
 
 // ─── Column definitions ────────────────────────────────────────────────────
 // key         : stable id used as the export "columns" param and visibility key
@@ -58,13 +60,14 @@ const EMPTY_COLUMN_FILTERS = {
   contact: "",
   createdAt: "",
   createdBy: "",
+  assignedUser: "",
 };
 const PAGE_SIZE = 20;
 
 const JURISDICTION_OPTIONS = ["Mainland", "Free Zone", "Designated Zone", "Offshore"];
 const TYPE_OPTIONS = ["Legal Person", "Natural Person"];
 
-function buildActiveFilterSummary(columnFilters, query, licenceAlerts) {
+function buildActiveFilterSummary(columnFilters, query, licenceAlerts, users = []) {
   const chips = [];
   if (query.trim()) chips.push(`Search: ${query.trim()}`);
   if (columnFilters.client) chips.push(`Client: ${columnFilters.client}`);
@@ -76,6 +79,10 @@ function buildActiveFilterSummary(columnFilters, query, licenceAlerts) {
   if (columnFilters.contact) chips.push(`Contact: ${columnFilters.contact}`);
   if (columnFilters.createdAt) chips.push(`Created: ${columnFilters.createdAt}`);
   if (columnFilters.createdBy) chips.push(`Created By: ${columnFilters.createdBy}`);
+  if (columnFilters.assignedUser) {
+    const u = users.find((x) => (x._id || x.id) === columnFilters.assignedUser);
+    chips.push(`Assigned To: ${u ? u.name : columnFilters.assignedUser}`);
+  }
   return chips;
 }
 
@@ -366,6 +373,11 @@ export default function ClientList() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { fetchClients, deleteClient, restoreClient, exportClients } = useClients();
+  const { fetchUsers } = useUsers();
+
+  useEffect(() => {
+    fetchUsers().catch(() => {});
+  }, []);
   // Tracks whether the list is displaying active or inactive clients.
   // Inactive clients are read-only and must be restored to edit.
   const [clientStatus, setClientStatus] = useState("Active");
@@ -446,6 +458,7 @@ export default function ClientList() {
     contact: deferredColumnFilters.contact.trim() || undefined,
     createdAt: deferredColumnFilters.createdAt || undefined,
     createdBy: deferredColumnFilters.createdBy.trim() || undefined,
+    assignedUser: deferredColumnFilters.assignedUser || undefined,
     licenceAlerts: licenceAlerts ? "true" : undefined,
   }), [deferredColumnFilters, deferredQuery, page, clientStatus, licenceAlerts]);
 
@@ -478,8 +491,8 @@ export default function ClientList() {
 
   const rows = state.clients;
   const activeFilterChips = useMemo(
-    () => buildActiveFilterSummary(columnFilters, query, licenceAlerts),
-    [columnFilters, query, licenceAlerts]
+    () => buildActiveFilterSummary(columnFilters, query, licenceAlerts, state.users),
+    [columnFilters, query, licenceAlerts, state.users]
   );
   const activeFilterCount = activeFilterChips.length;
   const hasColumnFilters = activeFilterCount > 0;
@@ -544,6 +557,7 @@ export default function ClientList() {
     contact: deferredColumnFilters.contact.trim() || undefined,
     createdAt: deferredColumnFilters.createdAt || undefined,
     createdBy: deferredColumnFilters.createdBy.trim() || undefined,
+    assignedUser: deferredColumnFilters.assignedUser || undefined,
   });
 
   const openExportModal = async () => {
@@ -927,6 +941,17 @@ export default function ClientList() {
                   onChange={(e) => updateColumnFilter("createdBy", e.target.value)}
                 />
               </div>
+            </FilterField>
+
+            <FilterField label="Assigned To" htmlFor="client-filter-assigned-to">
+              <UserSelect
+                inputId="client-filter-assigned-to"
+                value={columnFilters.assignedUser}
+                onChange={(val) => updateColumnFilter("assignedUser", val)}
+                users={state.users}
+                allOptionLabel="All staff"
+                placeholder="Select staff..."
+              />
             </FilterField>
           </div>
 

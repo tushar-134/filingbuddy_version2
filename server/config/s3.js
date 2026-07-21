@@ -22,14 +22,20 @@ function createS3Client() {
   const { region } = getS3Config();
   const accessKeyId = clean(process.env.AWS_ACCESS_KEY_ID);
   const secretAccessKey = clean(process.env.AWS_SECRET_ACCESS_KEY);
-  const credentials = accessKeyId && secretAccessKey
-    ? {
-      accessKeyId: clean(process.env.AWS_ACCESS_KEY_ID),
-      secretAccessKey: clean(process.env.AWS_SECRET_ACCESS_KEY),
-    }
-    : undefined;
+  const sessionToken = clean(process.env.AWS_SESSION_TOKEN);
 
-  return new S3Client({ region, credentials });
+  const clientConfig = { region };
+  if (accessKeyId && secretAccessKey) {
+    clientConfig.credentials = {
+      accessKeyId,
+      secretAccessKey,
+    };
+    if (sessionToken) {
+      clientConfig.credentials.sessionToken = sessionToken;
+    }
+  }
+
+  return new S3Client(clientConfig);
 }
 
 function buildS3ObjectUrl(bucket, region, key) {

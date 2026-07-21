@@ -1,4 +1,5 @@
 const { validationResult } = require("express-validator");
+const mongoose = require("mongoose");
 const Task = require("../models/Task");
 const Client = require("../models/Client");
 const User = require("../models/User");
@@ -17,6 +18,7 @@ const STATUS_LABEL = {
   wip: "In Progress",
   submitted_to_fta: "Submitted to FTA",
   completed: "Completed",
+  not_required: "Not Required",
 };
 
 // Reverse map: UI label → DB enum value
@@ -25,6 +27,7 @@ const LABEL_TO_STATUS = {
   "In Progress": "wip",
   "Submitted to FTA": "submitted_to_fta",
   "Completed": "completed",
+  "Not Required": "not_required",
 };
 
 // human readable status labels for notification messages
@@ -344,12 +347,15 @@ async function taskQuery(req) {
     }
   }
   if (assigned) {
-    if (/^unassigned$/i.test(String(assigned).trim())) {
+    const rawAssigned = String(assigned).trim();
+    if (/^unassigned$/i.test(rawAssigned)) {
       andClauses.push({ assignedTo: null });
+    } else if (mongoose.Types.ObjectId.isValid(rawAssigned) && /^[0-9a-fA-F]{24}$/.test(rawAssigned)) {
+      andClauses.push({ assignedTo: new mongoose.Types.ObjectId(rawAssigned) });
     } else {
       const userIds = await User.find({
         isActive: true,
-        name: new RegExp(`^${escapeRegex(assigned.trim())}$`, "i"),
+        name: new RegExp(`^${escapeRegex(rawAssigned)}$`, "i"),
       }).distinct("_id");
       andClauses.push({ assignedTo: userIds.length ? { $in: userIds } : { $in: [] } });
     }
@@ -405,7 +411,7 @@ async function taskQuery(req) {
     } else {
       query.dueDate = { $lt: new Date() };
     }
-    if (!query.status) query.status = { $ne: "completed" };
+    if (!query.status) query.status = { $nin: ["completed", "not_required"] };
   }
   if (andClauses.length) query.$and = andClauses;
   return query;

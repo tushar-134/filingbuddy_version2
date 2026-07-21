@@ -39,6 +39,9 @@ const populateClient = [
   { path: "contactPersons.emiratesId.frontDocuments.uploadedBy", select: "name" },
   { path: "contactPersons.emiratesId.backDocuments.uploadedBy", select: "name" },
   { path: "contactPersons.passport.documents.uploadedBy", select: "name" },
+  { path: "vatDetails.documents.uploadedBy", select: "name" },
+  { path: "ctDetails.documents.uploadedBy", select: "name" },
+  { path: "bankDetails.documents.uploadedBy", select: "name" },
 ];
 
 const populateClientList = [
@@ -338,20 +341,27 @@ function normalizeDocumentSection(section) {
     emiratesidfront: "emiratesIdFront",
     emiratesidback: "emiratesIdBack",
     passport: "passport",
+    vatcertificate: "vatCertificate",
+    vatdetails: "vatCertificate",
+    ctcertificate: "ctCertificate",
+    ctdetails: "ctCertificate",
+    bankdetails: "bankDetails",
+    bank: "bankDetails",
   };
   return aliases[value] || section;
 }
 
 function getDocumentContainer(client, section, index) {
-  if (!Number.isInteger(index) || index < 0) return null;
   const normalizedSection = normalizeDocumentSection(section);
   if (normalizedSection === "tradeLicences") {
+    if (!Number.isInteger(index) || index < 0) return null;
     const item = client.tradeLicences[index];
     if (!item) return null;
     item.documents = Array.isArray(item.documents) ? item.documents : [];
     return { holder: item, key: "documents", sync(container) { container.documentUrl = container.documents.at(-1)?.url || ""; } };
   }
   if (normalizedSection === "emiratesId") {
+    if (!Number.isInteger(index) || index < 0) return null;
     const item = client.contactPersons[index];
     if (!item) return null;
     item.emiratesId = item.emiratesId || {};
@@ -359,6 +369,7 @@ function getDocumentContainer(client, section, index) {
     return { holder: item.emiratesId, key: "documents", sync(container) { container.documentUrl = container.documents.at(-1)?.url || ""; } };
   }
   if (normalizedSection === "emiratesIdFront") {
+    if (!Number.isInteger(index) || index < 0) return null;
     const item = client.contactPersons[index];
     if (!item) return null;
     item.emiratesId = item.emiratesId || {};
@@ -366,6 +377,7 @@ function getDocumentContainer(client, section, index) {
     return { holder: item.emiratesId, key: "frontDocuments", sync(container) { container.frontDocumentUrl = container.frontDocuments.at(-1)?.url || ""; } };
   }
   if (normalizedSection === "emiratesIdBack") {
+    if (!Number.isInteger(index) || index < 0) return null;
     const item = client.contactPersons[index];
     if (!item) return null;
     item.emiratesId = item.emiratesId || {};
@@ -373,11 +385,27 @@ function getDocumentContainer(client, section, index) {
     return { holder: item.emiratesId, key: "backDocuments", sync(container) { container.backDocumentUrl = container.backDocuments.at(-1)?.url || ""; } };
   }
   if (normalizedSection === "passport") {
+    if (!Number.isInteger(index) || index < 0) return null;
     const item = client.contactPersons[index];
     if (!item) return null;
     item.passport = item.passport || {};
     item.passport.documents = Array.isArray(item.passport.documents) ? item.passport.documents : [];
     return { holder: item.passport, key: "documents", sync(container) { container.documentUrl = container.documents.at(-1)?.url || ""; } };
+  }
+  if (normalizedSection === "vatCertificate") {
+    client.vatDetails = client.vatDetails || {};
+    client.vatDetails.documents = Array.isArray(client.vatDetails.documents) ? client.vatDetails.documents : [];
+    return { holder: client.vatDetails, key: "documents", sync() {} };
+  }
+  if (normalizedSection === "ctCertificate") {
+    client.ctDetails = client.ctDetails || {};
+    client.ctDetails.documents = Array.isArray(client.ctDetails.documents) ? client.ctDetails.documents : [];
+    return { holder: client.ctDetails, key: "documents", sync() {} };
+  }
+  if (normalizedSection === "bankDetails") {
+    client.bankDetails = client.bankDetails || {};
+    client.bankDetails.documents = Array.isArray(client.bankDetails.documents) ? client.bankDetails.documents : [];
+    return { holder: client.bankDetails, key: "documents", sync() {} };
   }
   return null;
 }
@@ -750,6 +778,18 @@ exports.updateClient = async (req, res, next) => {
       delete req.body.ctDetails;
     }
 
+    if ("bankDetails" in req.body && req.body.bankDetails) {
+      client.bankDetails = client.bankDetails || {};
+      client.bankDetails.country = req.body.bankDetails.country;
+      client.bankDetails.iban = req.body.bankDetails.iban;
+      client.bankDetails.bankName = req.body.bankDetails.bankName;
+      client.bankDetails.accountHolderName = req.body.bankDetails.accountHolderName;
+      client.bankDetails.branchName = req.body.bankDetails.branchName;
+      client.bankDetails.accountNumber = req.body.bankDetails.accountNumber;
+
+      delete req.body.bankDetails;
+    }
+
     const candidate = {
       legalName: "legalName" in req.body ? req.body.legalName : client.legalName,
       vatDetails: "vatDetails" in req.body ? req.body.vatDetails : client.vatDetails,
@@ -765,7 +805,7 @@ exports.updateClient = async (req, res, next) => {
     const duplicate = await findDuplicateClient(candidate, client._id);
     if (duplicate) return res.status(409).json({ message: duplicateMessage(duplicate, candidate) });
     // Bug #4 Fix: whitelist editable fields to prevent mass-assignment of fileNo, createdBy, isActive, etc.
-    const ALLOWED = ["fileNo", "legalName", "tradeName", "clientType", "jurisdiction", "financialYearEnd", "assignedUser", "group", "registeredAddress", "correspondenceAddress", "tradeLicences", "contactPersons", "vatDetails", "ctDetails", "portalLogins", "customFields"];
+    const ALLOWED = ["fileNo", "legalName", "tradeName", "clientType", "jurisdiction", "financialYearEnd", "assignedUser", "group", "registeredAddress", "correspondenceAddress", "tradeLicences", "contactPersons", "vatDetails", "ctDetails", "portalLogins", "customFields", "bankDetails"];
     // Handle explicit ungroup: remove client from its current group and unset the reference.
     if ("group" in req.body && (req.body.group === null || req.body.group === "")) {
       if (client.group) {
@@ -1308,10 +1348,17 @@ exports.uploadClientDocument = async (req, res, next) => {
     const uploadedFiles = await buildUploadedFiles(req);
     if (!uploadedFiles.length) return res.status(400).json({ message: "Please choose a file to upload" });
 
-    const index = Number(req.body.index);
     const section = req.body.section || req.body.documentSection;
+    const normalizedSection = normalizeDocumentSection(section);
+    const indexedSections = ["tradeLicences", "emiratesId", "emiratesIdFront", "emiratesIdBack", "passport"];
+    
+    const index = Number(req.body.index);
+    if (indexedSections.includes(normalizedSection)) {
+      if (!Number.isInteger(index) || index < 0) {
+        return res.status(400).json({ message: "A valid document index is required" });
+      }
+    }
     const description = req.body.description || "";
-    if (!Number.isInteger(index) || index < 0) return res.status(400).json({ message: "A valid document index is required" });
 
     const container = getDocumentContainer(client, section, index);
     if (!container) return res.status(400).json({ message: "Unsupported document section" });

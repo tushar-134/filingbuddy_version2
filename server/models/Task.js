@@ -28,7 +28,7 @@ const taskSchema = new mongoose.Schema({
   periodQuarter: String, // e.g. "Jan-Mar", "Apr-Jun", "Jul-Sep", "Oct-Dec"
   description: String,
   remarks: String,
-  status: { type: String, enum: ["not_started", "wip", "completed", "submitted_to_fta"], default: "not_started" },
+  status: { type: String, enum: ["not_started", "wip", "completed", "submitted_to_fta", "not_required"], default: "not_started" },
   isRecurring: { type: Boolean, default: false },
   recurringConfig: {
     frequency: { type: String, enum: ["weekly", "monthly", "quarterly", "semi_annual", "annual", "custom"] },
@@ -49,7 +49,7 @@ const taskSchema = new mongoose.Schema({
 }, { timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } });
 
 taskSchema.virtual("isOverdue").get(function isOverdue() {
-  return this.dueDate && this.dueDate < new Date() && this.status !== "completed";
+  return this.dueDate && this.dueDate < new Date() && this.status !== "completed" && this.status !== "not_required";
 });
 
 taskSchema.index({ client: 1, status: 1, dueDate: 1 });

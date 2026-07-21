@@ -19,6 +19,7 @@ import ClientComboBox from "../ui/ClientComboBox.jsx";
 import Toggle from "../ui/Toggle.jsx";
 import UnsavedChangesGuard from "../ui/UnsavedChangesGuard.jsx";
 import CustomSelect from "../ui/CustomSelect.jsx";
+import UserSelect from "../ui/UserSelect.jsx";
 import { openDocumentSafely } from "../../utils/mediaUrl.js";
 
 export default function AddTask() {
@@ -510,13 +511,13 @@ export default function AddTask() {
               />
             </Field>
             <Field label="Assign To" field="taskAssignedTo">
-              <CustomSelect
+              <UserSelect
+                inputId="taskAssignedTo"
                 value={details.assigned}
                 onChange={(val) => setDetails({ ...details, assigned: val })}
-                options={[
-                  { value: "", label: "Unassigned" },
-                  ...state.users.map((u) => ({ value: u._id, label: u.name }))
-                ]}
+                users={state.users}
+                placeholder="Select User"
+                allOptionLabel="Unassigned"
               />
             </Field>
             <Field label="Due Date*" field="taskDueDate"><input className="input" type="date" value={details.dueDate} onChange={(e) => handleRecurrenceChange({ dueDate: e.target.value })} /></Field>
@@ -561,6 +562,17 @@ export default function AddTask() {
               </Field>
             )}
             <Field label="Description / Notes" field="taskDescription"><textarea className="input textarea" value={details.description} onChange={(e) => setDetails({ ...details, description: e.target.value })} /></Field>
+            {isEditMode && (
+              <Field label="Status" field="taskStatus">
+                <select className="input" value={savedStatus} onChange={(e) => setSavedStatus(e.target.value)}>
+                  <option value="not_started">Not Yet Started</option>
+                  <option value="wip">In Progress</option>
+                  <option value="submitted_to_fta">Submitted to FTA</option>
+                  <option value="completed">Completed</option>
+                  <option value="not_required">Not Required</option>
+                </select>
+              </Field>
+            )}
           </div>
           <div className="mt-4 space-y-3">
             <AttachmentUploadZone

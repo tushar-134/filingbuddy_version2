@@ -93,13 +93,16 @@ export default function Sidebar({ mobileOpen = false, onMobileClose = () => {}, 
           {/* Sidebar header */}
           <div className={`flex items-center ${collapsed ? "justify-center" : "justify-between"} gap-3 px-4 py-3.5 min-h-[56px] border-b border-white/10 shrink-0`}>
             <div className="flex items-center gap-3">
-              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#eab308] text-[15px] font-black text-white shadow-lg shadow-yellow-500/30">FB</div>
-              {!collapsed && (
-                <div className="min-w-0 transition-opacity duration-300">
-                  <div className="text-[14px] font-extrabold leading-tight tracking-tight text-white">Filing Buddy</div>
-                  <div className="text-[10px] font-semibold text-white/55">Accounting LLC</div>
-                </div>
-              )}
+              <div className="flex h-10 items-center justify-center p-1.5 rounded-xl bg-white/10 border border-white/10 shadow-lg shrink-0">
+                <img 
+                  src="https://filingbuddy.global/admin/assets/images/uploads/logo/logo2.svg" 
+                  alt="Filing Buddy" 
+                  className="h-7 w-auto"
+                  onError={(e) => {
+                    e.target.src = "https://filingbuddy.global/admin/assets/images/uploads/logo/logo2.svg";
+                  }}
+                />
+              </div>
             </div>
             {/* Mobile Close Button */}
             <button

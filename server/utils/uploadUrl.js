@@ -72,8 +72,32 @@ function buildUploadedFileUrl(file, req) {
   return publicOrigin ? `${trimTrailingSlash(publicOrigin)}${uploadPath}` : uploadPath;
 }
 
+async function resolveProfilePhotoUrl(value, req) {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+
+  try {
+    const { parseS3ObjectUrl, createS3SignedReadUrl, hasS3Config } = require("../config/s3");
+    if (hasS3Config()) {
+      const s3Obj = parseS3ObjectUrl(raw);
+      if (s3Obj) {
+        return await createS3SignedReadUrl({
+          bucket: s3Obj.bucket,
+          key: s3Obj.key,
+          expiresIn: 604800, // 7 days
+        });
+      }
+    }
+  } catch (err) {
+    // Fall back to normalized stored URL if presigning fails
+  }
+
+  return normalizeStoredUploadUrl(raw, req);
+}
+
 module.exports = {
   buildUploadedFileUrl,
   getPublicOrigin,
   normalizeStoredUploadUrl,
+  resolveProfilePhotoUrl,
 };

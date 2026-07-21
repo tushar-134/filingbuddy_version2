@@ -26,8 +26,10 @@ export default function UserAvatar({ user, size = "md", className = "" }) {
     return (
       <img
         src={imageUrl}
-        alt={user.name || "User profile photo"}
-        className={`block shrink-0 rounded-full border border-slate-200 bg-white p-1 object-contain ${sizeClass} ${className}`.trim()}
+        alt={user?.name || "User profile photo"}
+        loading="lazy"
+        decoding="async"
+        className={`block shrink-0 rounded-full border border-slate-200 bg-white object-cover overflow-hidden ${sizeClass} ${className}`.trim()}
         onError={() => setBroken(true)}
       />
     );

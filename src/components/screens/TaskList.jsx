@@ -19,6 +19,7 @@ import ClientComboBox from "../ui/ClientComboBox.jsx";
 import ExportModal from "../ui/ExportModal.jsx";
 import Table from "../ui/Table.jsx";
 import TaskDrawer from "../ui/TaskDrawer.jsx";
+import UserSelect from "../ui/UserSelect.jsx";
 import { DATE_RANGE_OPTIONS, getDateRangeBounds } from "../../utils/dateRanges.js";
 
 const COLUMN_DEFS = [
@@ -34,9 +35,9 @@ const COLUMN_DEFS = [
   { key: "updatedAt", label: "Last Modified", defaultOn: false, description: "When task was last updated" },
 ];
 
-const ALL_STATUSES = ["Not yet started", "In progress", "Submitted to FTA", "Completed"];
-const BASE_STATUSES = ["Not yet started", "In progress", "Completed"];
-const FILTER_STATUSES = ["Not yet started", "In progress", "Submitted to FTA", "Completed", "All"];
+const ALL_STATUSES = ["Not yet started", "In progress", "Submitted to FTA", "Completed", "Not Required"];
+const BASE_STATUSES = ["Not yet started", "In progress", "Completed", "Not Required"];
+const FILTER_STATUSES = ["Not yet started", "In progress", "Submitted to FTA", "Completed", "Not Required", "All"];
 const SCOPE_OPTIONS = ["By Month", "Overdue", "All"];
 // Column count updated: +2 for Created Date and Last Modified
 const TASK_TABLE_COLUMNS = 10;
@@ -57,6 +58,7 @@ const STATUS_PILL = {
   "In progress": { bg: "bg-blue-50", text: "text-blue-700" },
   Completed: { bg: "bg-green-100", text: "text-green-700" },
   "Submitted to FTA": { bg: "bg-purple-50", text: "text-purple-700" },
+  "Not Required": { bg: "bg-slate-200", text: "text-slate-500" },
 };
 
 function createEmptyColumnFilters() {
@@ -137,14 +139,17 @@ function displayTypeName(type) {
 }
 
 
-function buildActiveColumnFilterSummary(filters) {
+function buildActiveColumnFilterSummary(filters, users = []) {
+  const assignedUser = users.find((u) => String(u._id || u.id) === String(filters.assigned));
+  const assignedLabel = assignedUser ? assignedUser.name : (filters.assigned === "unassigned" ? "Unassigned" : filters.assigned);
+
   return [
     filters.taskId ? `Task ID: ${filters.taskId}` : null,
     filters.client ? `Client: ${filters.client}` : null,
     filters.category ? `Category: ${displayCategoryName(filters.category)}` : null,
     filters.type ? `Task Type: ${filters.type}` : null,
     filters.dueDate ? `Due Date: ${filters.dueDate}` : null,
-    filters.assigned ? `Assigned: ${filters.assigned}` : null,
+    filters.assigned ? `Assigned: ${assignedLabel}` : null,
     filters.status?.length ? `Status: ${filters.status.join(", ")}` : null,
     filters.remarks ? `Remark: ${filters.remarks}` : null,
     filters.recurring ? `Recurring: ${filters.recurring === "recurring" ? "Recurring" : "One-time"}` : null,
@@ -442,7 +447,7 @@ export default function TaskList() {
   const completedCount = meta.totalCompleted ?? rows.filter((task) => task.status === "Completed").length;
   const workingCount = meta.totalWorking ?? (rows.length - rows.filter((task) => task.status === "Completed").length);
   const activeCount = rows.filter((task) => task.status === "Not yet started" || task.status === "In progress").length;
-  const activeColumnFilters = buildActiveColumnFilterSummary(columnFilters);
+  const activeColumnFilters = buildActiveColumnFilterSummary(columnFilters, state.users);
   const hasColumnFilters = activeColumnFilters.length > 0;
   const hasActiveFilters = hasColumnFilters || scope !== "By Month" || month !== initialMonth;
 
@@ -506,7 +511,7 @@ export default function TaskList() {
       canManage ||
       (isTaskOnly && String(task.assignedId) === String(currentUser?._id || currentUser?.id));
     const canChangeStatus = canEditTask;
-    const isStatusLocked = task.ftaStatus === "approved" || task.status === "Completed";
+    const isStatusLocked = task.ftaStatus === "approved" || (task.status === "Completed" && currentUser?.role !== "admin");
 
     return (
       <tr key={task.id}>
@@ -895,17 +900,14 @@ export default function TaskList() {
 
             {/* Assigned */}
             <FilterField label="Assigned" htmlFor="task-filter-assigned">
-              <select
-                id="task-filter-assigned"
-                className="input"
+              <UserSelect
+                inputId="task-filter-assigned"
                 value={columnFilters.assigned}
-                onChange={(event) => updateColumnFilter("assigned", event.target.value)}
-              >
-                <option value="">All assignees</option>
-                {assigneeOptions.map((option) => (
-                  <option key={option.value} value={option.value}>{option.label}</option>
-                ))}
-              </select>
+                onChange={(val) => updateColumnFilter("assigned", val)}
+                users={state.users}
+                allOptionLabel="All assignees"
+                placeholder="Select assignee..."
+              />
             </FilterField>
 
             {/* Status — multi-select checkbox dropdown */}
