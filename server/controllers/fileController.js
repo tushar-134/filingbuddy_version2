@@ -108,6 +108,9 @@ function buildFileLookupQuery({ key, url }) {
     "contactPersons.emiratesId.frontDocuments.key",
     "contactPersons.emiratesId.backDocuments.key",
     "contactPersons.passport.documents.key",
+    "vatDetails.documents.key",
+    "ctDetails.documents.key",
+    "bankDetails.documents.key",
   ];
   const urlFields = [
     "attachments.url",
@@ -116,6 +119,9 @@ function buildFileLookupQuery({ key, url }) {
     "contactPersons.emiratesId.frontDocuments.url",
     "contactPersons.emiratesId.backDocuments.url",
     "contactPersons.passport.documents.url",
+    "vatDetails.documents.url",
+    "ctDetails.documents.url",
+    "bankDetails.documents.url",
   ];
   if (key) keyFields.forEach((field) => clauses.push({ [field]: key }));
   if (url) urlFields.forEach((field) => clauses.push({ [field]: url }));

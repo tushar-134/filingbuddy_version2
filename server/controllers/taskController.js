@@ -1,4 +1,5 @@
 const { validationResult } = require("express-validator");
+const mongoose = require("mongoose");
 const Task = require("../models/Task");
 const Client = require("../models/Client");
 const User = require("../models/User");
@@ -346,12 +347,15 @@ async function taskQuery(req) {
     }
   }
   if (assigned) {
-    if (/^unassigned$/i.test(String(assigned).trim())) {
+    const rawAssigned = String(assigned).trim();
+    if (/^unassigned$/i.test(rawAssigned)) {
       andClauses.push({ assignedTo: null });
+    } else if (mongoose.Types.ObjectId.isValid(rawAssigned) && /^[0-9a-fA-F]{24}$/.test(rawAssigned)) {
+      andClauses.push({ assignedTo: new mongoose.Types.ObjectId(rawAssigned) });
     } else {
       const userIds = await User.find({
         isActive: true,
-        name: new RegExp(`^${escapeRegex(assigned.trim())}$`, "i"),
+        name: new RegExp(`^${escapeRegex(rawAssigned)}$`, "i"),
       }).distinct("_id");
       andClauses.push({ assignedTo: userIds.length ? { $in: userIds } : { $in: [] } });
     }

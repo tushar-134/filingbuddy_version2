@@ -14,6 +14,7 @@ import Button from "../ui/Button.jsx";
 import Card from "../ui/Card.jsx";
 import CustomFieldModal from "../ui/CustomFieldModal.jsx";
 import TaskDrawer from "../ui/TaskDrawer.jsx";
+import UserSelect from "../ui/UserSelect.jsx";
 import { DIAL_CODE_OPTIONS } from "../../utils/dialCodeOptions.js";
 import { getPhoneNumberSpec, normalizeDialCode, normalizePhoneNumber } from "../../utils/phoneUtils.js";
 import { toSentenceCase } from "../../utils/textCase";
@@ -2662,18 +2663,12 @@ function Basic({ form, update, countries, users, userSearch, setUserSearch, isUs
           </select>
         </Field>
         <Field label="Assigned User" field="client-assigned-user">
-          <SearchableSelect
-            id="client-assigned-user"
+          <UserSelect
+            inputId="client-assigned-user"
             value={form.assigned}
-            options={users}
-            searchValue={userSearch}
-            onSearchChange={setUserSearch}
             onChange={(value) => update("assigned", value)}
-            getLabel={(user) => user.name}
+            users={users}
             placeholder="Select User"
-            searchPlaceholder="Search users..."
-            loading={isUserSearchLoading}
-            emptyLabel="No matching users"
           />
         </Field>
       </div>

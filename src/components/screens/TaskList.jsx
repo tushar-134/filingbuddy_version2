@@ -19,6 +19,7 @@ import ClientComboBox from "../ui/ClientComboBox.jsx";
 import ExportModal from "../ui/ExportModal.jsx";
 import Table from "../ui/Table.jsx";
 import TaskDrawer from "../ui/TaskDrawer.jsx";
+import UserSelect from "../ui/UserSelect.jsx";
 import { DATE_RANGE_OPTIONS, getDateRangeBounds } from "../../utils/dateRanges.js";
 
 const COLUMN_DEFS = [
@@ -138,14 +139,17 @@ function displayTypeName(type) {
 }
 
 
-function buildActiveColumnFilterSummary(filters) {
+function buildActiveColumnFilterSummary(filters, users = []) {
+  const assignedUser = users.find((u) => String(u._id || u.id) === String(filters.assigned));
+  const assignedLabel = assignedUser ? assignedUser.name : (filters.assigned === "unassigned" ? "Unassigned" : filters.assigned);
+
   return [
     filters.taskId ? `Task ID: ${filters.taskId}` : null,
     filters.client ? `Client: ${filters.client}` : null,
     filters.category ? `Category: ${displayCategoryName(filters.category)}` : null,
     filters.type ? `Task Type: ${filters.type}` : null,
     filters.dueDate ? `Due Date: ${filters.dueDate}` : null,
-    filters.assigned ? `Assigned: ${filters.assigned}` : null,
+    filters.assigned ? `Assigned: ${assignedLabel}` : null,
     filters.status?.length ? `Status: ${filters.status.join(", ")}` : null,
     filters.remarks ? `Remark: ${filters.remarks}` : null,
     filters.recurring ? `Recurring: ${filters.recurring === "recurring" ? "Recurring" : "One-time"}` : null,
@@ -443,7 +447,7 @@ export default function TaskList() {
   const completedCount = meta.totalCompleted ?? rows.filter((task) => task.status === "Completed").length;
   const workingCount = meta.totalWorking ?? (rows.length - rows.filter((task) => task.status === "Completed").length);
   const activeCount = rows.filter((task) => task.status === "Not yet started" || task.status === "In progress").length;
-  const activeColumnFilters = buildActiveColumnFilterSummary(columnFilters);
+  const activeColumnFilters = buildActiveColumnFilterSummary(columnFilters, state.users);
   const hasColumnFilters = activeColumnFilters.length > 0;
   const hasActiveFilters = hasColumnFilters || scope !== "By Month" || month !== initialMonth;
 
@@ -896,17 +900,14 @@ export default function TaskList() {
 
             {/* Assigned */}
             <FilterField label="Assigned" htmlFor="task-filter-assigned">
-              <select
-                id="task-filter-assigned"
-                className="input"
+              <UserSelect
+                inputId="task-filter-assigned"
                 value={columnFilters.assigned}
-                onChange={(event) => updateColumnFilter("assigned", event.target.value)}
-              >
-                <option value="">All assignees</option>
-                {assigneeOptions.map((option) => (
-                  <option key={option.value} value={option.value}>{option.label}</option>
-                ))}
-              </select>
+                onChange={(val) => updateColumnFilter("assigned", val)}
+                users={state.users}
+                allOptionLabel="All assignees"
+                placeholder="Select assignee..."
+              />
             </FilterField>
 
             {/* Status — multi-select checkbox dropdown */}

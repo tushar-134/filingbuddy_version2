@@ -1,9 +1,5 @@
 const User = require("../models/User");
-const { buildUploadedFileUrl, normalizeStoredUploadUrl } = require("../utils/uploadUrl");
-
-function resolveStoredProfilePhotoUrl(value) {
-  return normalizeStoredUploadUrl(value);
-}
+const { buildUploadedFileUrl, resolveProfilePhotoUrl } = require("../utils/uploadUrl");
 
 function toUploadedFile(file, req) {
   const url = buildUploadedFileUrl(file, req);
@@ -15,8 +11,8 @@ function toUploadedFile(file, req) {
   };
 }
 
-function publicProfile(user) {
-  const profilePhotoUrl = resolveStoredProfilePhotoUrl(user.profilePhotoUrl);
+async function publicProfile(user, req) {
+  const profilePhotoUrl = await resolveProfilePhotoUrl(user.profilePhotoUrl, req);
   return {
     id: user._id,
     name: user.name,
@@ -36,12 +32,7 @@ exports.getMyProfile = async (req, res, next) => {
   try {
     const user = await User.findById(req.user._id).select("-password");
     if (!user) return res.status(404).json({ message: "User not found" });
-    const cleanUrl = resolveStoredProfilePhotoUrl(user.profilePhotoUrl);
-    if (!cleanUrl && user.profilePhotoUrl) {
-      user.profilePhotoUrl = undefined;
-      await user.save({ validateBeforeSave: false });
-    }
-    res.json({ user: publicProfile(user) });
+    res.json({ user: await publicProfile(user, req) });
   } catch (error) {
     next(error);
   }
@@ -58,7 +49,7 @@ exports.updateMyProfilePhoto = async (req, res, next) => {
     const uploadedFile = toUploadedFile(req.file, req);
     user.profilePhotoUrl = uploadedFile.url;
     await user.save({ validateBeforeSave: false });
-    res.json({ user: publicProfile(user) });
+    res.json({ user: await publicProfile(user, req) });
   } catch (error) {
     next(error);
   }
@@ -70,7 +61,7 @@ exports.removeMyProfilePhoto = async (req, res, next) => {
     if (!user) return res.status(404).json({ message: "User not found" });
     user.profilePhotoUrl = undefined;
     await user.save({ validateBeforeSave: false });
-    res.json({ user: publicProfile(user) });
+    res.json({ user: await publicProfile(user, req) });
   } catch (error) {
     next(error);
   }

@@ -778,6 +778,18 @@ exports.updateClient = async (req, res, next) => {
       delete req.body.ctDetails;
     }
 
+    if ("bankDetails" in req.body && req.body.bankDetails) {
+      client.bankDetails = client.bankDetails || {};
+      client.bankDetails.country = req.body.bankDetails.country;
+      client.bankDetails.iban = req.body.bankDetails.iban;
+      client.bankDetails.bankName = req.body.bankDetails.bankName;
+      client.bankDetails.accountHolderName = req.body.bankDetails.accountHolderName;
+      client.bankDetails.branchName = req.body.bankDetails.branchName;
+      client.bankDetails.accountNumber = req.body.bankDetails.accountNumber;
+
+      delete req.body.bankDetails;
+    }
+
     const candidate = {
       legalName: "legalName" in req.body ? req.body.legalName : client.legalName,
       vatDetails: "vatDetails" in req.body ? req.body.vatDetails : client.vatDetails,
@@ -1336,10 +1348,17 @@ exports.uploadClientDocument = async (req, res, next) => {
     const uploadedFiles = await buildUploadedFiles(req);
     if (!uploadedFiles.length) return res.status(400).json({ message: "Please choose a file to upload" });
 
-    const index = Number(req.body.index);
     const section = req.body.section || req.body.documentSection;
+    const normalizedSection = normalizeDocumentSection(section);
+    const indexedSections = ["tradeLicences", "emiratesId", "emiratesIdFront", "emiratesIdBack", "passport"];
+    
+    const index = Number(req.body.index);
+    if (indexedSections.includes(normalizedSection)) {
+      if (!Number.isInteger(index) || index < 0) {
+        return res.status(400).json({ message: "A valid document index is required" });
+      }
+    }
     const description = req.body.description || "";
-    if (!Number.isInteger(index) || index < 0) return res.status(400).json({ message: "A valid document index is required" });
 
     const container = getDocumentContainer(client, section, index);
     if (!container) return res.status(400).json({ message: "Unsupported document section" });

@@ -2,6 +2,7 @@ const { validationResult } = require("express-validator");
 const User = require("../models/User");
 const Client = require("../models/Client");
 const { isValidPhone, normalizeDialCode, normalizePhoneNumber } = require("../utils/phoneUtils");
+const { resolveProfilePhotoUrl } = require("../utils/uploadUrl");
 
 function normalize(value) {
   return String(value || "").trim().replace(/\s+/g, " ").toLowerCase();
@@ -75,10 +76,13 @@ exports.listUsers = async (req, res, next) => {
       clientsByUserId[uId].push(client);
     });
 
-    const usersWithClients = users.map((user) => ({
-      ...user,
-      assignedClients: clientsByUserId[String(user._id)] || [],
-    }));
+    const usersWithClients = await Promise.all(
+      users.map(async (user) => ({
+        ...user,
+        profilePhotoUrl: await resolveProfilePhotoUrl(user.profilePhotoUrl, req),
+        assignedClients: clientsByUserId[String(user._id)] || [],
+      }))
+    );
 
     if (!requested) return res.json(usersWithClients);
     res.json({ items: usersWithClients, total, page, limit, pages: Math.ceil(total / limit) });

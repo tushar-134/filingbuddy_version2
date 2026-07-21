@@ -1,14 +1,10 @@
 const { validationResult } = require("express-validator");
 const User = require("../models/User");
 const generateToken = require("../utils/generateToken");
-const { normalizeStoredUploadUrl } = require("../utils/uploadUrl");
+const { resolveProfilePhotoUrl } = require("../utils/uploadUrl");
 
-function resolveStoredProfilePhotoUrl(value) {
-  return normalizeStoredUploadUrl(value);
-}
-
-function publicUser(user) {
-  const profilePhotoUrl = resolveStoredProfilePhotoUrl(user.profilePhotoUrl);
+async function publicUser(user, req) {
+  const profilePhotoUrl = await resolveProfilePhotoUrl(user.profilePhotoUrl, req);
   return {
     id: user._id,
     name: user.name,
@@ -36,7 +32,7 @@ exports.login = async (req, res, next) => {
     const token = generateToken(user);
     user.lastLogin = new Date();
     await user.save({ validateBeforeSave: false });
-    res.json({ token, user: publicUser(user) });
+    res.json({ token, user: await publicUser(user, req) });
   } catch (error) { next(error); }
 };
 
@@ -53,7 +49,11 @@ exports.logout = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
-exports.me = (req, res) => res.json({ user: publicUser(req.user) });
+exports.me = async (req, res, next) => {
+  try {
+    res.json({ user: await publicUser(req.user, req) });
+  } catch (error) { next(error); }
+};
 
 exports.changePassword = async (req, res, next) => {
   try {

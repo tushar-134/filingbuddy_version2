@@ -18,6 +18,7 @@ import ClientDrawer from "../ui/ClientDrawer.jsx";
 import ExportModal from "../ui/ExportModal.jsx";
 import ConfirmModal from "../ui/ConfirmModal.jsx";
 import Table from "../ui/Table.jsx";
+import UserSelect from "../ui/UserSelect.jsx";
 
 // ─── Column definitions ────────────────────────────────────────────────────
 // key         : stable id used as the export "columns" param and visibility key
@@ -943,19 +944,14 @@ export default function ClientList() {
             </FilterField>
 
             <FilterField label="Assigned To" htmlFor="client-filter-assigned-to">
-              <select
-                id="client-filter-assigned-to"
-                className="input"
+              <UserSelect
+                inputId="client-filter-assigned-to"
                 value={columnFilters.assignedUser}
-                onChange={(e) => updateColumnFilter("assignedUser", e.target.value)}
-              >
-                <option value="">All staff</option>
-                {state.users.map((u) => (
-                  <option key={u.id || u._id} value={u.id || u._id}>
-                    {u.name}
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => updateColumnFilter("assignedUser", val)}
+                users={state.users}
+                allOptionLabel="All staff"
+                placeholder="Select staff..."
+              />
             </FilterField>
           </div>
 
