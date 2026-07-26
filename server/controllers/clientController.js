@@ -1101,7 +1101,7 @@ exports.exportClients = async (req, res, next) => {
           const raw = c.customFields?.get ? c.customFields.get(f.key) : (c.customFields?.[f.key] || "");
           row[f.label] = formatCurrencyValue(raw);
         });
-        // Contacts: one cell per contact, all details joined with newlines
+        // Contacts: one cell per contact, all details joined with pipe operator and space
         for (let i = 0; i < maxContacts; i++) {
           const p = c.contactPersons?.[i];
           if (p) {
@@ -1111,7 +1111,7 @@ exports.exportClients = async (req, res, next) => {
             if (mobile)     parts.push(`Mobile: ${mobile}`);
             if (p.email)    parts.push(`Email: ${p.email}`);
             if (p.role)     parts.push(`Role: ${p.role}`);
-            row[`Contact ${i + 1}`] = parts.join("\n");
+            row[`Contact ${i + 1}`] = parts.join(" | ");
           } else {
             row[`Contact ${i + 1}`] = "";
           }
@@ -1200,7 +1200,7 @@ exports.exportClients = async (req, res, next) => {
         const row = {};
         // Non-contact base columns
         nonContactBaseColumns.forEach((col) => { row[HEADER_MAP[col]] = getBaseCell(c, col); });
-        // Contact N columns — one cell per contact, all details with newlines
+        // Contact N columns — one cell per contact, all details with pipe operator and space
         for (let i = 0; i < maxContacts; i++) {
           const p = c.contactPersons?.[i];
           if (p) {
@@ -1210,7 +1210,7 @@ exports.exportClients = async (req, res, next) => {
             if (mobile)     parts.push(`Mobile: ${mobile}`);
             if (p.email)    parts.push(`Email: ${p.email}`);
             if (p.role)     parts.push(`Role: ${p.role}`);
-            row[`Contact ${i + 1}`] = parts.join("\n");
+            row[`Contact ${i + 1}`] = parts.join(" | ");
           } else {
             row[`Contact ${i + 1}`] = "";
           }

@@ -759,7 +759,7 @@ Screen Component
 - Keeps the counter in sync with existing production or imported records
 
 **Generated formats**
-- Client file number: `FB-CLIENT-0001`
+- Client file number: `FB/CL/111`
 - Task ID: `FB/YYYY/T001`
 
 **How client file numbers are generated**
