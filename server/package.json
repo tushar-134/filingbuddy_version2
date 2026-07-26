@@ -8,7 +8,8 @@
     "start": "node server.js",
     "test": "jest --testPathPattern=tests --forceExit",
     "seed": "node seed.js",
-    "migrate:drop-client-legal-name-unique": "node scripts/dropClientLegalNameUniqueIndex.js"
+    "migrate:drop-client-legal-name-unique": "node scripts/dropClientLegalNameUniqueIndex.js",
+    "migrate:client-file-no": "node scripts/migrateClientFileNo.js"
   },
   "keywords": [],
   "author": "",

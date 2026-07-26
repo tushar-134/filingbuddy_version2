@@ -27,28 +27,34 @@ function numberFromMatch(value, regex) {
 }
 
 // Client file number format:
-//   FB-CLIENT-0001
+//   FB/CL/111
 //
 // Flow:
-// 1. Find the latest existing client file number.
-// 2. Parse its numeric suffix.
+// 1. Find existing clients matching FB/CL/ or legacy FB-CLIENT- format.
+// 2. Parse numeric suffixes to determine max sequence floor.
 // 3. Raise the MongoDB counter floor if needed.
 // 4. Atomically increment the counter document.
-// 5. Return the next zero-padded file number.
+// 5. Return the next file number (e.g. FB/CL/112).
 //
 // Counter document:
 //   _id: "clientFileNo"
 async function nextClientFileNo() {
   const Client = require("../models/Client");
-  const latest = await Client.findOne({ fileNo: /^FB-CLIENT-\d+$/ }).sort({ fileNo: -1 }).select("fileNo").lean();
-  await syncCounterFloor("clientFileNo", numberFromMatch(latest?.fileNo, /^FB-CLIENT-(\d+)$/));
+  const clients = await Client.find({ fileNo: /^(?:FB\/CL\/|FB-CLIENT-)\d+$/ }).select("fileNo").lean();
+  let maxSeq = 0;
+  for (const c of clients) {
+    const num = numberFromMatch(c.fileNo, /(?:FB\/CL\/|FB-CLIENT-)(\d+)$/);
+    if (num > maxSeq) maxSeq = num;
+  }
+  await syncCounterFloor("clientFileNo", maxSeq);
   const doc = await Counter.findByIdAndUpdate(
     "clientFileNo",
     { $inc: { seq: 1 } },
     { new: true, upsert: true }
   );
-  return `FB-CLIENT-${String(doc.seq).padStart(4, "0")}`;
+  return `FB/CL/${doc.seq}`;
 }
+
 
 // Task ID format:
 //   FB/YYYY/T001

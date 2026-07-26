@@ -233,12 +233,12 @@ async function seedLocalDatabaseIfEmpty() {
     const maritime = await ClientGroup.create({ name: "Gulf Maritime Group", createdBy: admin._id });
 
     const mkClient = (d) => Client.create({ ...d, createdBy: admin._id });
-    const alBaraka = await mkClient({ fileNo: "FB-CLIENT-0001", clientType: "legal", legalName: "Al Baraka Trading LLC", jurisdiction: "mainland", registeredAddress: { country: "UAE", emirate: "Dubai" }, vatDetails: { trn: "1004821550003", status: "registered", filingFrequency: "quarterly" }, group: cipriani._id });
-    const zenith = await mkClient({ fileNo: "FB-CLIENT-0002", clientType: "legal", legalName: "Zenith Digital FZ LLC", jurisdiction: "freezone", registeredAddress: { country: "UAE", emirate: "DMCC" }, group: cipriani._id });
-    const petra = await mkClient({ fileNo: "FB-CLIENT-0003", clientType: "legal", legalName: "Petra Construction Co.", jurisdiction: "mainland", registeredAddress: { country: "UAE", emirate: "Abu Dhabi" } });
-    const gulf = await mkClient({ fileNo: "FB-CLIENT-0004", clientType: "legal", legalName: "Gulf Star Logistics", jurisdiction: "mainland", registeredAddress: { country: "UAE", emirate: "Sharjah" }, group: maritime._id });
-    const nova = await mkClient({ fileNo: "FB-CLIENT-0005", clientType: "legal", legalName: "Nova Tech DMCC", jurisdiction: "freezone", registeredAddress: { country: "UAE", emirate: "Dubai" } });
-    await mkClient({ fileNo: "FB-CLIENT-0006", clientType: "natural", legalName: "Mr. Khalid Al Rashidi", jurisdiction: "mainland", registeredAddress: { country: "UAE", emirate: "Dubai" } });
+    const alBaraka = await mkClient({ fileNo: "FB/CL/1", clientType: "legal", legalName: "Al Baraka Trading LLC", jurisdiction: "mainland", registeredAddress: { country: "UAE", emirate: "Dubai" }, vatDetails: { trn: "1004821550003", status: "registered", filingFrequency: "quarterly" }, group: cipriani._id });
+    const zenith = await mkClient({ fileNo: "FB/CL/2", clientType: "legal", legalName: "Zenith Digital FZ LLC", jurisdiction: "freezone", registeredAddress: { country: "UAE", emirate: "DMCC" }, group: cipriani._id });
+    const petra = await mkClient({ fileNo: "FB/CL/3", clientType: "legal", legalName: "Petra Construction Co.", jurisdiction: "mainland", registeredAddress: { country: "UAE", emirate: "Abu Dhabi" } });
+    const gulf = await mkClient({ fileNo: "FB/CL/4", clientType: "legal", legalName: "Gulf Star Logistics", jurisdiction: "mainland", registeredAddress: { country: "UAE", emirate: "Sharjah" }, group: maritime._id });
+    const nova = await mkClient({ fileNo: "FB/CL/5", clientType: "legal", legalName: "Nova Tech DMCC", jurisdiction: "freezone", registeredAddress: { country: "UAE", emirate: "Dubai" } });
+    await mkClient({ fileNo: "FB/CL/6", clientType: "natural", legalName: "Mr. Khalid Al Rashidi", jurisdiction: "mainland", registeredAddress: { country: "UAE", emirate: "Dubai" } });
 
     cipriani.clients = [alBaraka._id, zenith._id]; await cipriani.save();
     maritime.clients = [gulf._id]; await maritime.save();

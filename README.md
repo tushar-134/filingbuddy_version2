@@ -43,7 +43,7 @@ project1/
 
 The project auto-generates business identifiers through [server/utils/autoId.js](C:/Users/ritik/OneDrive/Desktop/project1/server/utils/autoId.js).
 
-- Client file number format: `FB-CLIENT-0001`
+- Client file number format: `FB/CL/111`
 - Task ID format: `FB/YYYY/T001`
 
 These values are generated with MongoDB-backed atomic counters so concurrent requests do not create duplicate IDs. Before incrementing a counter, the utility checks the latest existing matching record and raises the counter floor if imported, seeded, or manually inserted data already exists.
