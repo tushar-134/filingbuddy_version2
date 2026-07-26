@@ -30,7 +30,7 @@ function numberFromMatch(value, regex) {
 //   FB/CL/111
 //
 // Flow:
-// 1. Find existing clients matching FB/CL/ or legacy FB-CLIENT- format.
+// 1. Find existing clients matching FB/CL/ format.
 // 2. Parse numeric suffixes to determine max sequence floor.
 // 3. Raise the MongoDB counter floor if needed.
 // 4. Atomically increment the counter document.
@@ -40,10 +40,10 @@ function numberFromMatch(value, regex) {
 //   _id: "clientFileNo"
 async function nextClientFileNo() {
   const Client = require("../models/Client");
-  const clients = await Client.find({ fileNo: /^(?:FB\/CL\/|FB-CLIENT-)\d+$/ }).select("fileNo").lean();
+  const clients = await Client.find({ fileNo: /^FB\/CL\/\d+$/ }).select("fileNo").lean();
   let maxSeq = 0;
   for (const c of clients) {
-    const num = numberFromMatch(c.fileNo, /(?:FB\/CL\/|FB-CLIENT-)(\d+)$/);
+    const num = numberFromMatch(c.fileNo, /^FB\/CL\/(\d+)$/);
     if (num > maxSeq) maxSeq = num;
   }
   await syncCounterFloor("clientFileNo", maxSeq);
