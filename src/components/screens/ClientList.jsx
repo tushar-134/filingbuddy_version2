@@ -455,6 +455,7 @@ export default function ClientList() {
     type: deferredColumnFilters.type || undefined,
     group: deferredColumnFilters.group.trim() || undefined,
     compliance: deferredColumnFilters.compliance.trim() || undefined,
+    licenceExpiry: deferredColumnFilters.licenceExpiry.trim() || undefined,
     contact: deferredColumnFilters.contact.trim() || undefined,
     createdAt: deferredColumnFilters.createdAt || undefined,
     createdBy: deferredColumnFilters.createdBy.trim() || undefined,
@@ -554,10 +555,12 @@ export default function ClientList() {
     type: deferredColumnFilters.type || undefined,
     group: deferredColumnFilters.group.trim() || undefined,
     compliance: deferredColumnFilters.compliance.trim() || undefined,
+    licenceExpiry: deferredColumnFilters.licenceExpiry.trim() || undefined,
     contact: deferredColumnFilters.contact.trim() || undefined,
     createdAt: deferredColumnFilters.createdAt || undefined,
     createdBy: deferredColumnFilters.createdBy.trim() || undefined,
     assignedUser: deferredColumnFilters.assignedUser || undefined,
+    licenceAlerts: licenceAlerts ? "true" : undefined,
   });
 
   const openExportModal = async () => {
