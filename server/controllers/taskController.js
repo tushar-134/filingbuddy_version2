@@ -219,6 +219,12 @@ async function maybeGenerateNextRecurringTask(task, userId) {
   const frequency = rc.frequency;
   const daysBeforeDue = rc.daysBeforeDue;
 
+  // Safeguard: Do not generate next task if creationDate exists and is strictly in the future (> now)
+  if (rc.creationDate) {
+    const creationThreshold = asDate(rc.creationDate);
+    if (creationThreshold && creationThreshold > new Date()) return null;
+  }
+
   const nextDueDate = asDate(rc.nextDueDate) || calculateNextOccurrence(task.dueDate, rc);
   if (!nextDueDate) return null;
   const endDate = asDate(rc.endDate);
@@ -552,9 +558,6 @@ exports.updateTask = async (req, res, next) => {
       task.ftaSubmittedDate = undefined;
     }
     await task.save();
-    if (previousStatus !== "completed" && task.status === "completed") {
-      await maybeGenerateNextRecurringTask(task, req.user._id);
-    }
     await auditLogger({ task: task._id, user: req.user._id, action: "Updated", newStatus: task.status });
     res.json(await task.populate(populateTask));
   } catch (error) { next(error); }
@@ -614,9 +617,6 @@ exports.updateStatus = async (req, res, next) => {
       { new: true, runValidators: true }
     ).populate(populateTask);
 
-    if (previousStatus !== "completed" && newStatus === "completed") {
-      await maybeGenerateNextRecurringTask(updated, req.user._id);
-    }
     await auditLogger({ task: updated._id, user: req.user._id, action: "Status Changed", previousStatus, newStatus: updated.status });
     // Only notify assignee if it's not the same person making the change (from main)
     if (updated.assignedTo && String(updated.assignedTo._id || updated.assignedTo) !== String(req.user._id)) {
@@ -730,7 +730,6 @@ exports.updateFtaStatus = async (req, res, next) => {
     await auditLogger({ task: updated._id, user: req.user._id, action: "FTA Status Changed", previousStatus, newStatus: updated.ftaStatus });
     if (previousTaskStatus !== "completed" && updated.status === "completed") {
       await auditLogger({ task: updated._id, user: req.user._id, action: "Status Changed", previousStatus: previousTaskStatus, newStatus: updated.status, notes: "Auto-completed after FTA approval" });
-      await maybeGenerateNextRecurringTask(updated, req.user._id);
     }
     if (previousStatus !== "additional_query" && updated.ftaStatus === "additional_query") {
       const admins = await User.find({ role: "admin", isActive: true });
