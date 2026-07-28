@@ -116,6 +116,7 @@ async function dailyTaskNotifications() {
 async function taskScheduler() {
   const now = new Date();
   const schedulerStartTime = new Date();
+  const tenMinsAgo = new Date(schedulerStartTime.getTime() - 10 * 60 * 1000);
   console.log("Now running task scheduler (using creationDate & batching)...");
 
   let generatedCount = 0;
@@ -127,8 +128,13 @@ async function taskScheduler() {
     const tasks = await Task.find({
       isRecurring: true,
       recurringGeneratedTask: null,
-      "recurringConfig.creationDate": { $lte: now },
-      createdAt: { $lt: schedulerStartTime },
+      "recurringConfig.creationDate": {
+        $exists: true,
+        $ne: null,
+        $type: "date",
+        $lte: now
+      },
+      createdAt: { $lt: tenMinsAgo },
       _id: { $nin: processedIds }
     }).limit(BATCH_SIZE);
 
@@ -193,7 +199,7 @@ async function dailyLicenceExpiryNotifications() {
 
 cron.schedule("15 4 * * *", dailyLicenceExpiryNotifications, { timezone: "UTC" });
 
-cron.schedule("0 4 * * *", taskScheduler, { timezone: "UTC" });
+cron.schedule("0 3 * * *", taskScheduler, { timezone: "UTC" });
 
 const port = process.env.PORT || 5000;
 async function seedLocalDatabaseIfEmpty() {
