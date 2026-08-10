@@ -15,7 +15,7 @@ router.post("/", adminManager, body("category").notEmpty(), body("taskType").not
 router.get("/:id", ctrl.getTask);
 router.put("/:id", adminManager, ctrl.updateTask);
 router.delete("/:id", adminOnly, ctrl.deleteTask);
-router.patch("/:id/status", requireRoles("admin", "manager", "associate"), body("status").isIn(["not_started", "wip", "completed", "submitted_to_fta"]), ctrl.updateStatus);
+router.patch("/:id/status", requireRoles("admin", "manager", "associate"), body("status").isIn(["not_started", "wip", "completed", "submitted_to_fta", "not_required"]), ctrl.updateStatus);
 router.patch("/:id/assignee", adminManager, ctrl.updateAssignee);
 router.patch("/:id/remarks", requireRoles("admin", "manager", "associate"), body("remarks").optional().isString(), ctrl.updateRemarks);
 router.patch("/:id/fta-status", requireRoles("admin", "manager", "associate"), body("ftaStatus").isIn(["in_review", "additional_query", "approved"]), ctrl.updateFtaStatus);
