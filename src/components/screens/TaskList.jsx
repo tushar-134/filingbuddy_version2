@@ -45,14 +45,38 @@ const PAGE_SIZE = 20;
 const LOOKUP_PAGE_SIZE = 100;
 
 const CATEGORY_LABELS = {
+  VAT: "VAT",
   CT: "Corporate Tax",
+  Audit: "Audit",
+  Accounting: "Accounting",
   MIS: "MIS Reporting",
   EInv: "E-Invoicing",
   Refund: "VAT Refund",
+  Other: "Other",
 };
 const CATEGORY_VALUES_BY_LABEL = Object.fromEntries(
   Object.entries(CATEGORY_LABELS).map(([value, label]) => [label.toLowerCase(), value])
 );
+
+function formatDate(dateStr) {
+  if (!dateStr) return "—";
+  try {
+    const trimmed = String(dateStr).trim().slice(0, 10);
+    const parts = trimmed.split("-");
+    if (parts.length === 3 && parts[0].length === 4) {
+      const [year, month, day] = parts;
+      return `${day}/${month}/${year}`;
+    }
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return dateStr;
+    const day = String(d.getDate()).padStart(2, "0");
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const year = d.getFullYear();
+    return `${day}/${month}/${year}`;
+  } catch {
+    return dateStr;
+  }
+}
 const STATUS_PILL = {
   "Not yet started": { bg: "bg-slate-100", text: "text-slate-600" },
   "In progress": { bg: "bg-blue-50", text: "text-blue-700" },
@@ -131,7 +155,11 @@ function buildNormalizedOptions(values) {
 }
 
 function displayCategoryName(category) {
-  return toSentenceCase(CATEGORY_LABELS[category] || category);
+  if (!category) return "";
+  if (CATEGORY_LABELS[category]) return CATEGORY_LABELS[category];
+  const upper = String(category).trim().toUpperCase();
+  if (CATEGORY_LABELS[upper]) return CATEGORY_LABELS[upper];
+  return toSentenceCase(category);
 }
 
 function displayTypeName(type) {
@@ -422,12 +450,26 @@ export default function TaskList() {
   }, [refetchTasks, requestParamsString]);
 
   const categoryOptions = useMemo(
-    () => buildNormalizedOptions(state.categories.map((category) => category.name)),
+    () => {
+      const mainCategories = state.categories.filter((cat) => {
+        if (!cat || !cat.name) return false;
+        // Keep categories that are recognized top-level categories or carry sub-types
+        return Boolean(cat.taskTypes && cat.taskTypes.length > 0) || Boolean(CATEGORY_LABELS[cat.name] || CATEGORY_LABELS[cat.name.toUpperCase()]);
+      });
+      return buildNormalizedOptions(mainCategories.map((category) => category.name));
+    },
     [state.categories],
   );
   const typeOptions = useMemo(
     () => {
-      const selectedCategory = state.categories.find((category) => category.name === columnFilters.category);
+      const selectedCategory = state.categories.find((category) => {
+        if (!columnFilters.category) return false;
+        const filterVal = columnFilters.category.toLowerCase();
+        const nameVal = (category.name || "").toLowerCase();
+        const idVal = (category.id || "").toLowerCase();
+        const labelVal = (CATEGORY_LABELS[category.name] || "").toLowerCase();
+        return filterVal === nameVal || filterVal === idVal || filterVal === labelVal;
+      });
       const sourceCategories = selectedCategory ? [selectedCategory] : state.categories;
       return buildNormalizedOptions(sourceCategories.flatMap((category) => category.taskTypes || []));
     },
@@ -535,7 +577,7 @@ export default function TaskList() {
         {isVisible("type") && <td>{task.type}</td>}
         {isVisible("dueDate") && (
           <td>
-            <div>{task.dueDate}</div>
+            <div>{formatDate(task.dueDate)}</div>
             {task.overdueDays > 0 && (
               <span className="mt-1 inline-flex rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-extrabold text-[#dc2626]">
                 {task.overdueDays}d overdue

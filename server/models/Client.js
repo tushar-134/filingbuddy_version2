@@ -52,6 +52,7 @@ const clientSchema = new mongoose.Schema({
     alternateEmail: String,
     mobile: { countryCode: String, number: String },
     isPrimary: { type: Boolean, default: false },
+    isOfficial: { type: Boolean, default: false },
     emiratesId: {
       number: String,
       issueDate: Date,

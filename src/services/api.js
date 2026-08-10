@@ -27,21 +27,39 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Monotonic counter: each response that carries a refreshed token is stamped
-// with the current value. We only commit the token to localStorage if it
-// arrives from a response that is *newer* than the last committed one.
-// This prevents an older in-flight response from overwriting a newer token
-// when multiple concurrent requests all trigger (or receive) a refresh.
-let _tokenRevision = 0;
+function parseJwtPayload(token) {
+  try {
+    const parts = String(token || "").split(".");
+    if (parts.length !== 3) return null;
+    const base64Url = parts[1];
+    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+    const jsonPayload = decodeURIComponent(
+      atob(base64)
+        .split("")
+        .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+        .join("")
+    );
+    return JSON.parse(jsonPayload);
+  } catch {
+    return null;
+  }
+}
 
 api.interceptors.response.use(
   (response) => {
     const refreshedToken = response.headers?.["x-auth-token"];
     if (refreshedToken) {
-      const revision = ++_tokenRevision;
-      // The closure captures the revision at the time this response handler ran.
-      // Only write if no newer refresh has already been committed.
-      if (revision === _tokenRevision) {
+      const currentToken = localStorage.getItem("filingBuddyToken");
+      const currentPayload = currentToken ? parseJwtPayload(currentToken) : null;
+      const refreshedPayload = parseJwtPayload(refreshedToken);
+
+      const currentIat = currentPayload?.iat || 0;
+      const refreshedIat = refreshedPayload?.iat || 0;
+
+      // Only commit the refreshed token if it is as new as or newer than the currently stored token.
+      // This prevents an older in-flight response from overwriting a newer token when multiple
+      // concurrent requests trigger sliding refreshes.
+      if (!currentPayload || refreshedIat >= currentIat) {
         localStorage.setItem("filingBuddyToken", refreshedToken);
       }
     }
