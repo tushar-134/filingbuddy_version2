@@ -20,7 +20,7 @@ import ExportModal from "../ui/ExportModal.jsx";
 import Table from "../ui/Table.jsx";
 import TaskDrawer from "../ui/TaskDrawer.jsx";
 import UserSelect from "../ui/UserSelect.jsx";
-import { DATE_RANGE_OPTIONS, getDateRangeBounds } from "../../utils/dateRanges.js";
+import { DATE_RANGE_OPTIONS, getDateRangeBounds, getLast3MonthsBounds } from "../../utils/dateRanges.js";
 
 const COLUMN_DEFS = [
   { key: "taskId", label: "Task ID", defaultOn: true, description: "Unique task identifier" },
@@ -191,12 +191,39 @@ function formatDateTime(dateStr) {
   if (!dateStr) return { date: "—", time: null };
   try {
     const d = new Date(dateStr);
-    const date = d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+    if (isNaN(d.getTime())) return { date: dateStr, time: null };
+    const day = String(d.getDate()).padStart(2, "0");
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const year = d.getFullYear();
+    const date = `${day}/${month}/${year}`;
     const time = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: true });
     return { date, time };
   } catch {
     return { date: dateStr, time: null };
   }
+}
+
+function displayToApiDate(value) {
+  if (!value) return "";
+  const match = String(value).trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (match) {
+    const [, day, month, year] = match;
+    return `${year}-${month}-${day}`;
+  }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(value).trim())) {
+    return String(value).trim();
+  }
+  return "";
+}
+
+function apiToDisplayDate(value) {
+  if (!value) return "";
+  const match = String(value).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (match) {
+    const [, year, month, day] = match;
+    return `${day}/${month}/${year}`;
+  }
+  return String(value);
 }
 
 function StatusPill({ status }) {
@@ -321,8 +348,15 @@ export default function TaskList() {
     if (searchParams.get("scope") === "Overdue") return "all";
     return "this_month";
   });
-  const [customFromDate, setCustomFromDate] = useState(() => searchParams.get("fromDate") || "");
-  const [customToDate, setCustomToDate] = useState(() => searchParams.get("toDate") || "");
+  const defaultCustomBounds = useMemo(() => {
+    const bounds = getLast3MonthsBounds();
+    return {
+      fromDate: apiToDisplayDate(bounds.fromDate),
+      toDate: apiToDisplayDate(bounds.toDate),
+    };
+  }, []);
+  const [customFromDate, setCustomFromDate] = useState(() => apiToDisplayDate(searchParams.get("fromDate")) || defaultCustomBounds.fromDate);
+  const [customToDate, setCustomToDate] = useState(() => apiToDisplayDate(searchParams.get("toDate")) || defaultCustomBounds.toDate);
   const [drawerTaskId, setDrawerTaskId] = useState(searchParams.get("drawer") || null);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
 
@@ -401,8 +435,8 @@ export default function TaskList() {
   const serverFilters = useMemo(() => {
     let fromDate, toDate;
     if (dateRange === "custom") {
-      fromDate = customFromDate || undefined;
-      toDate = customToDate || undefined;
+      fromDate = displayToApiDate(customFromDate) || customFromDate || undefined;
+      toDate = displayToApiDate(customToDate) || customToDate || undefined;
     } else {
       const bounds = getDateRangeBounds(dateRange);
       fromDate = bounds.fromDate;
@@ -697,7 +731,13 @@ export default function TaskList() {
                 value={dateRange}
                 onChange={(e) => {
                   setPage(1);
-                  setDateRange(e.target.value);
+                  const val = e.target.value;
+                  setDateRange(val);
+                  if (val === "custom" && (!customFromDate || !customToDate)) {
+                    const bounds = getLast3MonthsBounds();
+                    if (!customFromDate) setCustomFromDate(apiToDisplayDate(bounds.fromDate));
+                    if (!customToDate) setCustomToDate(apiToDisplayDate(bounds.toDate));
+                  }
                 }}
               >
                 {dateRange === "all" && (
@@ -715,8 +755,9 @@ export default function TaskList() {
                   <span className="text-[11px] font-extrabold uppercase tracking-wide text-slate-500">From</span>
                   <input
                     id="task-list-from-date"
-                    className="input h-8 w-[130px] text-[13px]"
-                    type="date"
+                    className="input h-8 w-[120px] text-[13px]"
+                    type="text"
+                    placeholder="dd/mm/yyyy"
                     value={customFromDate}
                     onChange={(e) => {
                       setPage(1);
@@ -728,8 +769,9 @@ export default function TaskList() {
                   <span className="text-[11px] font-extrabold uppercase tracking-wide text-slate-500">To</span>
                   <input
                     id="task-list-to-date"
-                    className="input h-8 w-[130px] text-[13px]"
-                    type="date"
+                    className="input h-8 w-[120px] text-[13px]"
+                    type="text"
+                    placeholder="dd/mm/yyyy"
                     value={customToDate}
                     onChange={(e) => {
                       setPage(1);

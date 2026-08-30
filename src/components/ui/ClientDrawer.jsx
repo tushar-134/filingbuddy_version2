@@ -1,6 +1,7 @@
-import { Building2, Clock, ExternalLink, FileText, Lock, Mail, MapPin, Phone, RotateCcw, User, UserCheck, X, Globe, SlidersHorizontal, ShieldCheck, BadgeCheck } from "lucide-react";
+import { Building2, Clock, ExternalLink, FileText, Lock, Mail, MapPin, Phone, RotateCcw, User, UserCheck, X, Globe, SlidersHorizontal, ShieldCheck, BadgeCheck, Eye, EyeOff, Copy } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { clientService } from "../../services/clientService.js";
 import { openDocumentSafely } from "../../utils/mediaUrl.js";
@@ -10,9 +11,22 @@ import Card from "./Card.jsx";
 
 function formatDate(dateStr) {
   if (!dateStr) return "-";
-  const date = new Date(dateStr);
-  if (Number.isNaN(date.getTime())) return "-";
-  return date.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+  try {
+    const trimmed = String(dateStr).trim().slice(0, 10);
+    const parts = trimmed.split("-");
+    if (parts.length === 3 && parts[0].length === 4) {
+      const [year, month, day] = parts;
+      return `${day}/${month}/${year}`;
+    }
+    const date = new Date(dateStr);
+    if (Number.isNaN(date.getTime())) return "-";
+    const day = String(date.getDate()).padStart(2, "0");
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const year = date.getFullYear();
+    return `${day}/${month}/${year}`;
+  } catch {
+    return dateStr;
+  }
 }
 
 function openDocumentFile(document) {
@@ -141,6 +155,21 @@ export default function ClientDrawer({ clientId, onClose, expiryFocus = null, is
   const [restoring, setRestoring] = useState(false);
   const expiryRefs = useRef({});
   const [highlightedExpiryKey, setHighlightedExpiryKey] = useState("");
+  const [visiblePasswords, setVisiblePasswords] = useState({});
+
+  const togglePassword = (idx) => {
+    setVisiblePasswords((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
+
+  const copyPassword = async (pass) => {
+    if (!pass) return;
+    try {
+      await navigator.clipboard.writeText(pass);
+      toast.success("Password copied to clipboard!");
+    } catch {
+      toast.error("Failed to copy password.");
+    }
+  };
 
   const loadClient = useCallback(async (active = true) => {
     setLoading(true);
@@ -439,6 +468,36 @@ export default function ClientDrawer({ clientId, onClose, expiryFocus = null, is
                         <div className="grid gap-4 md:grid-cols-2">
                           <DetailRow label="Portal URL" value={portal.portalUrl} />
                           <DetailRow label="Username" value={portal.username} />
+                          <div className="flex flex-col">
+                            <span className="text-[11px] font-extrabold uppercase tracking-wide text-slate-400">Password</span>
+                            <div className="mt-1 flex items-center gap-2">
+                              <span className="text-[13px] font-bold text-slate-800 font-mono">
+                                {visiblePasswords[idx] ? (portal.password || "—") : (portal.password ? "••••••••" : "—")}
+                              </span>
+                              {portal.password && (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => togglePassword(idx)}
+                                    className="grid h-7 w-7 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-colors"
+                                    title={visiblePasswords[idx] ? "Hide password" : "Show password"}
+                                    aria-label={visiblePasswords[idx] ? "Hide password" : "Show password"}
+                                  >
+                                    {visiblePasswords[idx] ? <EyeOff size={14} /> : <Eye size={14} />}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => copyPassword(portal.password)}
+                                    className="grid h-7 w-7 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-colors"
+                                    title="Copy password"
+                                    aria-label="Copy password"
+                                  >
+                                    <Copy size={14} />
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          </div>
                           <DetailRow label="Notes" value={portal.notes} />
                         </div>
                       </div>

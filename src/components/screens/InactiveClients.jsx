@@ -2,6 +2,7 @@ import { ArchiveRestore, AlertCircle, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { clientService } from "../../services/clientService.js";
+import { formatDateDDMMYYYY } from "../../utils/adapterUtils.js";
 import Button from "../ui/Button.jsx";
 import Card from "../ui/Card.jsx";
 import Table from "../ui/Table.jsx";
@@ -75,7 +76,7 @@ export default function InactiveClients({ setSettingsHeaderAction }) {
                   <td className="font-bold text-slate-700">{c.legalName}</td>
                   <td>{c.fileNo || "—"}</td>
                   <td className="capitalize">{c.jurisdiction || "—"}</td>
-                  <td>{c.updatedAt ? new Date(c.updatedAt).toLocaleDateString() : "—"}</td>
+                  <td>{formatDateDDMMYYYY(c.updatedAt)}</td>
                 </tr>
               ))
             )}

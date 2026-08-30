@@ -39,9 +39,18 @@ function formatDate(value) {
 
 function formatDateTime(value) {
   if (!value) return "-";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "-";
-  return `${date.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })} at ${date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`;
+  try {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "-";
+    const day = String(date.getDate()).padStart(2, "0");
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const year = date.getFullYear();
+    const formattedDate = `${day}/${month}/${year}`;
+    const time = date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: true });
+    return `${formattedDate} at ${time}`;
+  } catch {
+    return String(value);
+  }
 }
 
 function formatTimeInput(value) {
@@ -544,9 +553,14 @@ export default function ClientVisitDrawer({ visitId, canManage, onClose, onVisit
                               <span className="text-[12px] font-extrabold text-slate-700">{comment.author || "—"}</span>
                               {comment.at && (
                                 <span className="text-[11px] font-semibold text-slate-400">
-                                  {new Date(comment.at).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}
-                                  {" at "}
-                                  {new Date(comment.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}
+                                  {(() => {
+                                    const d = new Date(comment.at);
+                                    if (isNaN(d.getTime())) return comment.at;
+                                    const day = String(d.getDate()).padStart(2, "0");
+                                    const month = String(d.getMonth() + 1).padStart(2, "0");
+                                    const year = d.getFullYear();
+                                    return `${day}/${month}/${year} at ${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: true })}`;
+                                  })()}
                                 </span>
                               )}
                             </div>
