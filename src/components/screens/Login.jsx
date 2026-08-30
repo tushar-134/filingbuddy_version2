@@ -55,8 +55,8 @@ export default function Login() {
     <div className="relative flex h-screen w-full bg-[#f8fafc] text-slate-900 overflow-hidden">
       {/* Brand-Split Layout */}
       <div className="flex w-full h-full">
-        {/* Left Side: Navy Blue Gradient Panel matching sidebar post login (Hidden on Mobile) */}
-        <div className="hidden lg:flex flex-col flex-[0.85] xl:flex-1 justify-between p-6 xl:p-10 h-full bg-gradient-to-b from-[#1e3a8a] via-[#1c357f] to-[#172d6b] text-white relative overflow-hidden shadow-[4px_0_32px_rgba(0,0,0,0.15)] z-10">
+        {/* Left Side: Navy Blue Panel matching sidebar post login (Hidden on Mobile) */}
+        <div className="hidden lg:flex flex-col flex-[0.85] xl:flex-1 justify-between p-6 xl:p-10 h-full bg-[#191D7C] text-white relative overflow-hidden shadow-[4px_0_32px_rgba(0,0,0,0.15)] z-10">
           {/* Decorative Subtle Ambient Glows & Pattern */}
           <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] rounded-full blur-[100px] opacity-30 bg-[#2563eb] pointer-events-none" />
           <div className="absolute bottom-[-10%] right-[-10%] w-[400px] h-[400px] rounded-full blur-[90px] opacity-20 bg-[#eab308] pointer-events-none" />
@@ -118,7 +118,7 @@ export default function Login() {
 
         {/* Right Side: Off-White Panel & Login Form Card */}
         <div className="flex-1 flex flex-col justify-center items-center px-4 sm:px-6 py-6 h-full overflow-y-auto custom-scrollbar bg-[#f8fafc]">
-          <div className="w-full max-w-[420px] bg-white p-7 sm:p-9 rounded-[32px] border border-slate-200/80 shadow-[0_20px_50px_rgba(30,58,138,0.07),0_4px_12px_rgba(0,0,0,0.02)] my-auto shrink-0 relative overflow-hidden">
+          <div className="w-full max-w-[420px] bg-white p-7 sm:p-9 rounded-[32px] border border-slate-200/80 shadow-[0_20px_50px_rgba(25,29,124,0.07),0_4px_12px_rgba(0,0,0,0.02)] my-auto shrink-0 relative overflow-hidden">
             
             {/* Form Header */}
             <div className="flex flex-col items-center mb-6 relative">
@@ -137,7 +137,7 @@ export default function Login() {
                   <input 
                     id="login-email" 
                     name="email" 
-                    className="h-11 w-full px-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white focus:border-[#1e3a8a] focus:ring-4 focus:ring-[#1e3a8a]/10 transition-all outline-none text-xs font-medium" 
+                    className="h-11 w-full px-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white focus:border-[#191D7C] focus:ring-4 focus:ring-[#191D7C]/10 transition-all outline-none text-xs font-medium" 
                     type="email" 
                     autoComplete="email" 
                     placeholder="name@company.com"
@@ -151,13 +151,13 @@ export default function Login() {
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between ml-1">
                   <label className="text-[10px] font-bold text-slate-600 uppercase tracking-[0.18em]">Password</label>
-                  <button type="button" className="text-[10px] font-bold text-[#1e3a8a] hover:text-[#172d6b] hover:underline transition-colors uppercase tracking-wider">Recover?</button>
+                  <button type="button" className="text-[10px] font-bold text-[#191D7C] hover:text-[#111450] hover:underline transition-colors uppercase tracking-wider">Recover?</button>
                 </div>
                 <div className="relative">
                   <input 
                     id="login-password" 
                     name="password" 
-                    className="h-11 w-full px-4 pr-11 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white focus:border-[#1e3a8a] focus:ring-4 focus:ring-[#1e3a8a]/10 transition-all outline-none text-xs font-medium" 
+                    className="h-11 w-full px-4 pr-11 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white focus:border-[#191D7C] focus:ring-4 focus:ring-[#191D7C]/10 transition-all outline-none text-xs font-medium" 
                     type={showPassword ? "text" : "password"} 
                     autoComplete="current-password" 
                     placeholder="••••••••"
@@ -179,7 +179,7 @@ export default function Login() {
               <div className="pt-2">
                 <Button 
                   type="submit"
-                  className="w-full h-11 text-[11px] font-black rounded-xl shadow-lg shadow-[#1e3a8a]/20 hover:shadow-xl hover:shadow-[#1e3a8a]/30 active:scale-[0.98] transition-all uppercase tracking-[0.2em] text-white border-none overflow-hidden relative bg-gradient-to-r from-[#1e3a8a] to-[#172d6b] hover:from-[#172d6b] hover:to-[#1e3a8a]" 
+                  className="w-full h-11 text-[11px] font-black rounded-xl shadow-lg shadow-[#191D7C]/20 hover:shadow-xl hover:shadow-[#191D7C]/30 active:scale-[0.98] transition-all uppercase tracking-[0.2em] text-white border-none overflow-hidden relative bg-gradient-to-r from-[#191D7C] to-[#111450] hover:from-[#111450] hover:to-[#191D7C]" 
                   disabled={loading}
                 >
                   {loading ? "Verifying Credentials..." : (
@@ -194,7 +194,7 @@ export default function Login() {
             <div className="mt-6 flex flex-col items-center gap-3 relative">
               <div className="w-full h-px bg-slate-100" />
               <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-                Need Help? <a href="https://filingbuddy.global/en-ae/contact-us" target="_blank" rel="noreferrer" className="text-[#1e3a8a] font-black hover:underline transition-colors ml-1">Contact Support</a>
+                Need Help? <a href="https://filingbuddy.global/en-ae/contact-us" target="_blank" rel="noreferrer" className="text-[#191D7C] font-black hover:underline transition-colors ml-1">Contact Support</a>
               </p>
             </div>
           </div>

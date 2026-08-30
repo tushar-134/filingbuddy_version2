@@ -413,7 +413,7 @@ export default function BulkUpload() {
           <div className="mb-3 text-[14px] font-extrabold">Step-by-step instructions</div>
           {instructions.map((s, i) => (
             <div key={i} className="mb-3 flex gap-3">
-              <div className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#1e3a8a] text-[12px] font-black text-white">
+              <div className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#191D7C] text-[12px] font-black text-white">
                 {i + 1}
               </div>
               <div className="pt-1 text-[13px] font-semibold text-slate-600">{s}</div>
@@ -539,7 +539,7 @@ export default function BulkUpload() {
 
             {fileName && (
               <div className="mt-3 flex flex-col items-center gap-1">
-                <div className="flex items-center gap-2 text-[13px] font-bold text-[#1e3a8a]">
+                <div className="flex items-center gap-2 text-[13px] font-bold text-[#191D7C]">
                   <CheckCircle2 size={16} className="text-[#059669]" />
                   {fileName}
                 </div>

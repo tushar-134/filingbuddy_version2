@@ -99,14 +99,14 @@ export default function Profile({ setSettingsHeaderAction }) {
         <button
           type="button"
           onClick={() => selectTab("profile")}
-          className={`rounded-lg px-3 py-2 text-[13px] font-bold transition ${activeTab === "profile" ? "bg-[#1e3a8a] text-white" : "text-slate-600 hover:bg-slate-50"}`}
+          className={`rounded-lg px-3 py-2 text-[13px] font-bold transition ${activeTab === "profile" ? "bg-[#191D7C] text-white" : "text-slate-600 hover:bg-slate-50"}`}
         >
           Profile
         </button>
         <button
           type="button"
           onClick={() => selectTab("settings")}
-          className={`rounded-lg px-3 py-2 text-[13px] font-bold transition ${activeTab === "settings" ? "bg-[#1e3a8a] text-white" : "text-slate-600 hover:bg-slate-50"}`}
+          className={`rounded-lg px-3 py-2 text-[13px] font-bold transition ${activeTab === "settings" ? "bg-[#191D7C] text-white" : "text-slate-600 hover:bg-slate-50"}`}
         >
           Settings
         </button>
@@ -157,7 +157,7 @@ export default function Profile({ setSettingsHeaderAction }) {
         <div className="grid gap-5 lg:grid-cols-2">
           <Card className="p-5">
             <div className="flex items-start gap-3">
-              <div className="grid h-10 w-10 place-items-center rounded-xl bg-blue-50 text-[#1e3a8a]">
+              <div className="grid h-10 w-10 place-items-center rounded-xl bg-blue-50 text-[#191D7C]">
                 <UserCircle2 size={18} />
               </div>
               <div className="min-w-0">

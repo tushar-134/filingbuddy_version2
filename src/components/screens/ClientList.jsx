@@ -96,7 +96,7 @@ function formatDate(iso) {
 // ─── Sub-components ────────────────────────────────────────────────────────
 function InfoPill({ tone, label }) {
   const tones = {
-    navy:  "bg-[#dbe7ff] text-[#1e3a8a]",
+    navy:  "bg-[#dbe7ff] text-[#191D7C]",
     slate: "bg-slate-100 text-slate-600",
     amber: "bg-amber-100 text-amber-700",
     blue:  "bg-blue-50 text-blue-700",
@@ -160,7 +160,7 @@ function ColumnCustomizer({ visibility, onChange }) {
         <Columns size={15} />
         Columns
         {visibleCount < COLUMN_DEFS.length && (
-          <span className="ml-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#1e3a8a] text-[9px] font-extrabold text-white">
+          <span className="ml-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#191D7C] text-[9px] font-extrabold text-white">
             {visibleCount}
           </span>
         )}
@@ -171,7 +171,7 @@ function ColumnCustomizer({ visibility, onChange }) {
           role="dialog"
           aria-label="Customize visible columns"
           className="absolute right-0 top-full z-50 mt-2 w-72 rounded-2xl border border-slate-200 bg-white shadow-xl"
-          style={{ boxShadow: "0 8px 32px rgba(30,58,138,0.12)" }}
+          style={{ boxShadow: "0 8px 32px rgba(25,29,124,0.12)" }}
         >
           <div className="border-b border-slate-100 px-4 py-3">
             <div className="text-[13px] font-extrabold text-slate-900">Visible Columns</div>
@@ -193,7 +193,7 @@ function ColumnCustomizer({ visibility, onChange }) {
                       type="checkbox"
                       checked={checked}
                       onChange={(e) => onChange(col.key, e.target.checked)}
-                      className="h-4 w-4 rounded border-slate-300 accent-[#1e3a8a]"
+                      className="h-4 w-4 rounded border-slate-300 accent-[#191D7C]"
                     />
                     <span className="flex-1">
                       <span className="block text-[12px] font-bold text-slate-800">{col.label}</span>
@@ -207,7 +207,7 @@ function ColumnCustomizer({ visibility, onChange }) {
           <div className="border-t border-slate-100 px-4 py-3 flex justify-between">
             <button
               type="button"
-              className="text-[11px] font-bold text-[#1e3a8a] hover:underline"
+              className="text-[11px] font-bold text-[#191D7C] hover:underline"
               onClick={() => {
                 const all = {};
                 COLUMN_DEFS.forEach((c) => { all[c.key] = true; });
@@ -298,7 +298,7 @@ function MonthYearPicker({ value, onChange }) {
       {open && (
         <div
           className="absolute left-0 top-full z-50 mt-1 w-64 rounded-2xl border border-slate-200 bg-white shadow-xl"
-          style={{ boxShadow: "0 8px 32px rgba(30,58,138,0.12)" }}
+          style={{ boxShadow: "0 8px 32px rgba(25,29,124,0.12)" }}
         >
           {/* Year navigation */}
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
@@ -336,7 +336,7 @@ function MonthYearPicker({ value, onChange }) {
                   className={[
                     "rounded-xl py-2 text-[12px] font-bold transition-colors",
                     isSelected
-                      ? "bg-[#1e3a8a] text-white shadow-sm"
+                      ? "bg-[#191D7C] text-white shadow-sm"
                       : isFuture
                       ? "cursor-not-allowed text-slate-300"
                       : "text-slate-700 hover:bg-slate-100",
@@ -354,7 +354,7 @@ function MonthYearPicker({ value, onChange }) {
               <button
                 type="button"
                 onClick={() => { onChange(""); setOpen(false); }}
-                className="text-[11px] font-bold text-slate-500 hover:text-[#1e3a8a] hover:underline transition-colors"
+                className="text-[11px] font-bold text-slate-500 hover:text-[#191D7C] hover:underline transition-colors"
               >
                 Clear filter
               </button>
@@ -640,7 +640,7 @@ export default function ClientList() {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="max-w-2xl">
               <div className="flex items-center gap-2 text-[14px] font-extrabold text-slate-900">
-                <SlidersHorizontal size={16} className="text-[#1e3a8a]" />
+                <SlidersHorizontal size={16} className="text-[#191D7C]" />
                 Filter and review clients
               </div>
               <p className="mt-1 text-[12px] font-medium text-slate-500">
@@ -788,7 +788,7 @@ export default function ClientList() {
               className={[
                 "flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors duration-150",
                 hasColumnFilters
-                  ? "bg-[#1e3a8a] text-white shadow-sm shadow-blue-200"
+                  ? "bg-[#191D7C] text-white shadow-sm shadow-blue-200"
                   : "bg-white text-slate-400 ring-1 ring-slate-200 group-hover:text-slate-600",
               ].join(" ")}
             >
@@ -797,13 +797,13 @@ export default function ClientList() {
             <span
               className={[
                 "text-[11px] font-extrabold uppercase tracking-widest",
-                hasColumnFilters ? "text-[#1e3a8a]" : "text-slate-500",
+                hasColumnFilters ? "text-[#191D7C]" : "text-slate-500",
               ].join(" ")}
             >
               Filter Options
             </span>
             {hasColumnFilters && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#1e3a8a] px-2 py-0.5 text-[10px] font-extrabold text-white">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#191D7C] px-2 py-0.5 text-[10px] font-extrabold text-white">
                 {activeFilterCount} active
               </span>
             )}
@@ -819,7 +819,7 @@ export default function ClientList() {
               className={[
                 "transition-all duration-200",
                 filtersOpen ? "rotate-180" : "",
-                hasColumnFilters ? "text-[#1e3a8a]" : "text-slate-400",
+                hasColumnFilters ? "text-[#191D7C]" : "text-slate-400",
               ].join(" ")}
             />
           </span>
@@ -1082,7 +1082,7 @@ export default function ClientList() {
                           Incomplete
                         </Badge>
                       )}
-                      <Badge color={client.type === "Legal Person" ? "bg-blue-50 text-[#1e3a8a]" : "bg-emerald-50 text-[#059669]"}>
+                      <Badge color={client.type === "Legal Person" ? "bg-blue-50 text-[#191D7C]" : "bg-emerald-50 text-[#059669]"}>
                         {client.type}
                       </Badge>
                       {!isInactiveMode && client.activeTasks > 0 && (

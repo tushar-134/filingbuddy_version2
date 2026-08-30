@@ -226,7 +226,7 @@ export default function ClientComboBox({
           <ul ref={listRef} className="client-dropdown-scrollbar max-h-60 overflow-y-scroll pr-1" role="listbox">
             {loading ? (
               <li className="flex items-center gap-2 px-4 py-3 text-[12px] text-slate-400">
-                <span className="h-3 w-3 animate-spin rounded-full border-2 border-slate-300 border-t-[#1e3a8a]" />
+                <span className="h-3 w-3 animate-spin rounded-full border-2 border-slate-300 border-t-[#191D7C]" />
                 Searching...
               </li>
             ) : fetchError ? (
@@ -251,7 +251,7 @@ export default function ClientComboBox({
                     }}
                     onMouseEnter={() => setFocusedIndex(idx)}
                     className={`cursor-pointer px-4 py-2.5 text-[13px] transition-colors ${
-                      isFocused ? "bg-blue-100/80 text-[#1e3a8a]" : isSelected ? "bg-blue-50/70 font-extrabold text-[#1e3a8a]" : "font-semibold text-slate-700 hover:bg-blue-50 hover:text-[#1e3a8a]"
+                      isFocused ? "bg-blue-100/80 text-[#191D7C]" : isSelected ? "bg-blue-50/70 font-extrabold text-[#191D7C]" : "font-semibold text-slate-700 hover:bg-blue-50 hover:text-[#191D7C]"
                     }`}
                   >
                     {name}

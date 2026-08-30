@@ -256,7 +256,7 @@ export default function ProfilePanel({ open, initialTab = "profile", onClose }) 
             <div className="space-y-4">
               <div className="rounded-2xl border border-slate-200 bg-white p-4">
                 <div className="flex items-start gap-3">
-                  <div className="grid h-10 w-10 place-items-center rounded-xl bg-blue-50 text-[#1e3a8a]">
+                  <div className="grid h-10 w-10 place-items-center rounded-xl bg-blue-50 text-[#191D7C]">
                     <Camera size={18} />
                   </div>
                   <div>
@@ -314,7 +314,7 @@ export default function ProfilePanel({ open, initialTab = "profile", onClose }) 
                           onDragEnd={handleDashboardDragEnd}
                           className={`flex cursor-grab items-center gap-3 rounded-xl border px-3 py-2 transition active:cursor-grabbing ${
                             draggingTile === name
-                              ? "border-[#1e3a8a] bg-blue-50/70 opacity-70"
+                              ? "border-[#191D7C] bg-blue-50/70 opacity-70"
                               : "border-slate-200 bg-white hover:border-blue-200 hover:bg-slate-50"
                           }`}
                           title="Drag to reorder"

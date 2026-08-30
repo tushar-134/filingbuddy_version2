@@ -545,7 +545,7 @@ export default function ClientVisitDrawer({ visitId, canManage, onClose, onVisit
                     <div className="mb-5 space-y-4 max-h-[280px] overflow-y-auto pr-2 custom-scrollbar">
                       {comments.map((comment, idx) => (
                         <div key={idx} className="flex items-start gap-3">
-                          <div className="flex-shrink-0 h-8 w-8 rounded-full bg-[#1e3a8a] flex items-center justify-center text-[12px] font-extrabold text-white">
+                          <div className="flex-shrink-0 h-8 w-8 rounded-full bg-[#191D7C] flex items-center justify-center text-[12px] font-extrabold text-white">
                             {String(comment.author || "?").charAt(0).toUpperCase()}
                           </div>
                           <div className={`flex-1 rounded-2xl border px-4 py-3 ${COMMENT_COLORS[idx % COMMENT_COLORS.length]}`}>

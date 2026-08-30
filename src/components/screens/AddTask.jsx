@@ -500,14 +500,14 @@ function getApiErrorMessage(error) {
           </Button>
         )}
       </div>
-      {step === 1 && <Card className="p-4"><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{state.categories.map((cat) => <button key={cat.id} onClick={() => selectCategory(cat.id)} className="rounded-xl border border-[#e2e8f0] bg-white p-4 text-left transition hover:border-[#1e3a8a] hover:shadow"><div className="mb-3 h-2 w-10 rounded-full" style={{ background: cat.color }} /><div className="font-extrabold">{toSentenceCase(cat.name)}</div><div className="mt-1 text-[12px] text-slate-500">{cat.taskTypes.length} task types</div></button>)}</div></Card>}
-      {step === 2 && <Card className="p-4"><div className="mb-3 text-[14px] font-extrabold">Task types for {toSentenceCase(category.name)}</div><div className="flex flex-wrap gap-2">{chips.map((chip) => <button key={chip} onClick={() => setType(chip)} className={`rounded-full px-3 py-2 text-[12px] font-extrabold ${type === chip ? "bg-[#1e3a8a] text-white" : "bg-slate-100 text-slate-600"}`}>{toSentenceCase(chip)}</button>)}</div>{!type && <div className="mt-3 text-[12px] font-semibold text-amber-600">Select a task type to continue.</div>}<div className="mt-5 flex gap-2"><Button variant="ghost" onClick={() => setStep(1)}>Back</Button><Button onClick={() => { if (!type) { toast.error("Please select a task type before continuing."); return; } setStep(3); }} disabled={!type}>Continue</Button></div></Card>}
+      {step === 1 && <Card className="p-4"><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{state.categories.map((cat) => <button key={cat.id} onClick={() => selectCategory(cat.id)} className="rounded-xl border border-[#e2e8f0] bg-white p-4 text-left transition hover:border-[#191D7C] hover:shadow"><div className="mb-3 h-2 w-10 rounded-full" style={{ background: cat.color }} /><div className="font-extrabold">{toSentenceCase(cat.name)}</div><div className="mt-1 text-[12px] text-slate-500">{cat.taskTypes.length} task types</div></button>)}</div></Card>}
+      {step === 2 && <Card className="p-4"><div className="mb-3 text-[14px] font-extrabold">Task types for {toSentenceCase(category.name)}</div><div className="flex flex-wrap gap-2">{chips.map((chip) => <button key={chip} onClick={() => setType(chip)} className={`rounded-full px-3 py-2 text-[12px] font-extrabold ${type === chip ? "bg-[#191D7C] text-white" : "bg-slate-100 text-slate-600"}`}>{toSentenceCase(chip)}</button>)}</div>{!type && <div className="mt-3 text-[12px] font-semibold text-amber-600">Select a task type to continue.</div>}<div className="mt-5 flex gap-2"><Button variant="ghost" onClick={() => setStep(1)}>Back</Button><Button onClick={() => { if (!type) { toast.error("Please select a task type before continuing."); return; } setStep(3); }} disabled={!type}>Continue</Button></div></Card>}
       {step === 3 && (
         <Card className="p-4">
           <div className="mb-4 rounded-xl border border-[#dbeafe] bg-blue-50 p-3">
-            <div className="text-[11px] font-extrabold uppercase tracking-[.08em] text-[#1e3a8a]">Selected Task</div>
+            <div className="text-[11px] font-extrabold uppercase tracking-[.08em] text-[#191D7C]">Selected Task</div>
             <div className="mt-1 flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-white px-2.5 py-1 text-[12px] font-extrabold text-[#1e3a8a]">{toSentenceCase(category?.name || "Category")}</span>
+              <span className="rounded-full bg-white px-2.5 py-1 text-[12px] font-extrabold text-[#191D7C]">{toSentenceCase(category?.name || "Category")}</span>
               <span className="text-[14px] font-extrabold text-slate-900">{toSentenceCase(type || "Select a task type")}</span>
             </div>
           </div>
@@ -544,7 +544,7 @@ function getApiErrorMessage(error) {
                     <span>Financial Year</span>
                     {details.client && selectedClient?.financialYearEnd && (
                       <span 
-                        className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-[#1e3a8a]"
+                        className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-[#191D7C]"
                         style={{ textTransform: "none", letterSpacing: "normal" }}
                       >
                         FYE: {selectedClient.financialYearEnd}
@@ -678,10 +678,10 @@ function Step({ n, label, active, onClick, disabled = false }) {
       type="button" 
       onClick={onClick} 
       disabled={disabled}
-      className={`w-full text-left flex items-center gap-3 rounded-xl border p-3 transition-colors hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]/30 ${disabled ? "cursor-not-allowed opacity-55" : "cursor-pointer"} ${active ? "border-[#1e3a8a] bg-white" : "border-[#e2e8f0] bg-white/60 hover:bg-white"}`}
+      className={`w-full text-left flex items-center gap-3 rounded-xl border p-3 transition-colors hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-[#191D7C]/30 ${disabled ? "cursor-not-allowed opacity-55" : "cursor-pointer"} ${active ? "border-[#191D7C] bg-white" : "border-[#e2e8f0] bg-white/60 hover:bg-white"}`}
       aria-disabled={disabled}
     >
-      <div className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-[12px] font-black transition-colors ${active ? "bg-[#1e3a8a] text-white" : "bg-slate-200 text-slate-500"}`}>
+      <div className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-[12px] font-black transition-colors ${active ? "bg-[#191D7C] text-white" : "bg-slate-200 text-slate-500"}`}>
         {active ? <Check size={15} /> : n}
       </div>
       <div className="font-extrabold truncate">{label}</div>
@@ -711,7 +711,7 @@ function AttachmentUploadZone({ description, onDescriptionChange, onFiles, isUpl
         onFiles(event.dataTransfer.files, description);
       }}
     >
-      <UploadCloud className="mb-2 text-[#1e3a8a]" size={28} />
+      <UploadCloud className="mb-2 text-[#191D7C]" size={28} />
       <div className="text-[15px] font-extrabold text-slate-800">{isUploading ? "Uploading..." : "Upload attachments"}</div>
       <div className="mt-1 text-[12px] font-semibold text-slate-500">Choose one or more files. You can open selected files immediately.</div>
       <div className="mt-4 grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
@@ -731,7 +731,7 @@ function AttachmentUploadZone({ description, onDescriptionChange, onFiles, isUpl
               toast.error("Please enter an attachment description first.");
             }
           }}
-          className={`inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-[14px] font-bold text-white transition ${!description.trim() || isUploading ? "bg-slate-300 pointer-events-none" : "bg-[#1e3a8a] hover:bg-[#1d4ed8]"}`}
+          className={`inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-[14px] font-bold text-white transition ${!description.trim() || isUploading ? "bg-slate-300 pointer-events-none" : "bg-[#191D7C] hover:bg-[#1d4ed8]"}`}
         >
           <UploadCloud size={16} />
           {isUploading ? "Uploading..." : "Upload files"}

@@ -372,7 +372,7 @@ export default function ClientVisitTracker() {
                     {visit.client?._id ? (
                       <button
                         type="button"
-                        className="font-extrabold text-[#1e3a8a] hover:underline text-left cursor-pointer"
+                        className="font-extrabold text-[#191D7C] hover:underline text-left cursor-pointer"
                         onClick={() => setHistoryClient({ id: visit.client._id, name: visit.client?.legalName })}
                       >
                         {visit.client?.legalName}
@@ -386,7 +386,7 @@ export default function ClientVisitTracker() {
                   <td>
                     <div className="flex max-w-[220px] flex-wrap gap-1.5">
                       {visit.visitors.map((entry) => (
-                        <Badge key={entry._id} color="bg-blue-50 text-[#1e3a8a]">
+                        <Badge key={entry._id} color="bg-blue-50 text-[#191D7C]">
                           {entry.user?.name || "Unknown User"}
                         </Badge>
                       ))}

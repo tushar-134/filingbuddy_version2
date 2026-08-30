@@ -13,7 +13,7 @@ export default function Categories({ setSettingsHeaderAction }) {
   const [categories, setCategories] = useState([]);
   const [modal, setModal] = useState(false);
   const [editingId, setEditingId] = useState(null);
-  const [cat, setCat] = useState({ name: "", icon: "Folder", color: "#1e3a8a", description: "", isActive: true });
+  const [cat, setCat] = useState({ name: "", icon: "Folder", color: "#191D7C", description: "", isActive: true });
 
   // Task-type modal state
   const [ttModal, setTtModal] = useState(false);
@@ -32,7 +32,7 @@ export default function Categories({ setSettingsHeaderAction }) {
   // ── Category modal ──────────────────────────────────────────────────────────
   function openCreateModal() {
     setEditingId(null);
-    setCat({ name: "", icon: "Folder", color: "#1e3a8a", description: "", isActive: true });
+    setCat({ name: "", icon: "Folder", color: "#191D7C", description: "", isActive: true });
     setModal(true);
   }
 
@@ -41,7 +41,7 @@ export default function Categories({ setSettingsHeaderAction }) {
     setCat({
       name: category.name || "",
       icon: category.icon || "Folder",
-      color: category.color || "#1e3a8a",
+      color: category.color || "#191D7C",
       description: category.description || "",
       isActive: category.isActive !== false,
     });
@@ -177,7 +177,7 @@ export default function Categories({ setSettingsHeaderAction }) {
                         <Toggle checked={active} onChange={(next) => toggleTaskType(category.id, type._id, next)} />
                         <button
                           onClick={() => type._id && openEditTaskType(category.id, type)}
-                          className="text-slate-400 hover:text-[#1e3a8a]"
+                          className="text-slate-400 hover:text-[#191D7C]"
                           aria-label={`Edit ${type.name}`}
                         >
                           <Pencil size={13} />

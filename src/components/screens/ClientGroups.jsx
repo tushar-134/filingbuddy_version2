@@ -452,7 +452,7 @@ export default function ClientGroups({ setSettingsHeaderAction }) {
                         <div className="relative">
                           <Search size={15} className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-slate-400" />
                           <input
-                            className="h-10 w-full rounded-lg border border-slate-200 bg-white py-2 pl-12 pr-3 text-[13px] outline-none transition placeholder:text-slate-400 focus:border-[#1e3a8a] focus:ring-2 focus:ring-[#1e3a8a]/15"
+                            className="h-10 w-full rounded-lg border border-slate-200 bg-white py-2 pl-12 pr-3 text-[13px] outline-none transition placeholder:text-slate-400 focus:border-[#191D7C] focus:ring-2 focus:ring-[#191D7C]/15"
                             placeholder="Search existing clients..."
                             value={clientSearch}
                             onChange={(event) => setClientSearch(event.target.value)}

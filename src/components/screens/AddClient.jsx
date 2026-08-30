@@ -1447,7 +1447,7 @@ export default function AddClient() {
       <Card>
         <div className="flex flex-col gap-3 rounded-t-xl border-b border-[#e2e8f0] bg-slate-50 p-2 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex overflow-x-auto">
-            {tabs.map((t, i) => <button key={t} onClick={() => setTab(i)} className={`mr-1 whitespace-nowrap rounded-lg px-3 py-2 text-[12px] font-extrabold ${tab === i ? "bg-[#1e3a8a] text-white" : "text-slate-600 hover:bg-white"}`}>{t}</button>)}
+            {tabs.map((t, i) => <button key={t} onClick={() => setTab(i)} className={`mr-1 whitespace-nowrap rounded-lg px-3 py-2 text-[12px] font-extrabold ${tab === i ? "bg-[#191D7C] text-white" : "text-slate-600 hover:bg-white"}`}>{t}</button>)}
           </div>
 
           {showViewToggle && (
@@ -1458,7 +1458,7 @@ export default function AddClient() {
                 role="switch"
                 aria-checked={!isViewMode}
                 onClick={() => setViewModeTabs((current) => current.map((value, index) => index === tab ? !value : value))}
-                className={`relative h-6 w-11 rounded-full transition ${isViewMode ? "bg-slate-300" : "bg-[#1e3a8a]"}`}
+                className={`relative h-6 w-11 rounded-full transition ${isViewMode ? "bg-slate-300" : "bg-[#191D7C]"}`}
               >
                 <span className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow transition ${isViewMode ? "left-1" : "left-6"}`} />
               </button>
@@ -1660,13 +1660,13 @@ export default function AddClient() {
                           </label>
                                  
                           {/* Primary contact checkbox */}
-                          <label className="flex items-center gap-2 font-bold text-[#1e3a8a]" htmlFor={`contact-is-primary-${i}`}>
+                          <label className="flex items-center gap-2 font-bold text-[#191D7C]" htmlFor={`contact-is-primary-${i}`}>
                             <input
                               id={`contact-is-primary-${i}`}
                               type="checkbox"
                               checked={primaryContactIndex === i}
                               onChange={() => setPrimaryContactIndex(primaryContactIndex === i ? -1 : i)}
-                              className="accent-[#1e3a8a]"
+                              className="accent-[#191D7C]"
                             />
                             Primary Contact
                           </label>
@@ -1767,7 +1767,7 @@ export default function AddClient() {
                       {form.vatRegistrationTaskId && form.vatStatus !== "Registered" && (
                         <button
                           type="button"
-                          className="rounded-full border border-[#bfdbfe] bg-white px-3 py-2 text-xs font-extrabold text-[#1e3a8a] transition hover:bg-blue-50"
+                          className="rounded-full border border-[#bfdbfe] bg-white px-3 py-2 text-xs font-extrabold text-[#191D7C] transition hover:bg-blue-50"
                           onClick={() => {
                             if (!form.vatRegistrationTask) return;
                             if (canManageTaskDrawer) {
@@ -1814,7 +1814,7 @@ export default function AddClient() {
                             This client's VAT registration is deregistered. Create a VAT registration task to start the process of re-registering them.
                           </p>
                           <div className="mt-3 flex flex-wrap items-center gap-3">
-                            <button type="button" className="text-sm font-bold text-[#1e3a8a] underline underline-offset-4 cursor-pointer hover:text-[#1d4ed8] transition-colors" onClick={openVatRegistrationTask}>
+                            <button type="button" className="text-sm font-bold text-[#191D7C] underline underline-offset-4 cursor-pointer hover:text-[#1d4ed8] transition-colors" onClick={openVatRegistrationTask}>
                               Create VAT registration task
                             </button>
                           </div>
@@ -1844,7 +1844,7 @@ export default function AddClient() {
                         This client is marked as not registered for VAT. Create a VAT registration task first, then come back here and update the status to registered when the registration is complete.
                       </p>
                       <div className="mt-3 flex flex-wrap items-center gap-3">
-                        <button type="button" className="text-sm font-bold text-[#1e3a8a] underline underline-offset-4 cursor-pointer hover:text-[#1d4ed8] transition-colors" onClick={openVatRegistrationTask}>
+                        <button type="button" className="text-sm font-bold text-[#191D7C] underline underline-offset-4 cursor-pointer hover:text-[#1d4ed8] transition-colors" onClick={openVatRegistrationTask}>
                           Open VAT registration task
                         </button>
                       </div>
@@ -1904,7 +1904,7 @@ export default function AddClient() {
                       {form.ctRegistrationTaskId && form.ctStatus !== "Registered" && (
                         <button
                           type="button"
-                          className="rounded-full border border-[#bfdbfe] bg-white px-3 py-2 text-xs font-extrabold text-[#1e3a8a] transition hover:bg-blue-50"
+                          className="rounded-full border border-[#bfdbfe] bg-white px-3 py-2 text-xs font-extrabold text-[#191D7C] transition hover:bg-blue-50"
                           onClick={() => {
                             if (!form.ctRegistrationTask) return;
                             if (canManageTaskDrawer) {
@@ -1945,7 +1945,7 @@ export default function AddClient() {
                             This client's CT registration is deregistered. Create a CT registration task to start the process of re-registering them.
                           </p>
                           <div className="mt-3 flex flex-wrap items-center gap-3">
-                            <button type="button" className="text-sm font-bold text-[#1e3a8a] underline underline-offset-4 cursor-pointer hover:text-[#1d4ed8] transition-colors" onClick={openCtRegistrationTask}>
+                            <button type="button" className="text-sm font-bold text-[#191D7C] underline underline-offset-4 cursor-pointer hover:text-[#1d4ed8] transition-colors" onClick={openCtRegistrationTask}>
                               Create CT registration task
                             </button>
                           </div>
@@ -1975,7 +1975,7 @@ export default function AddClient() {
                         This client is marked as not registered for CT. Create a CT registration task first, then come back here and continue with the CT details after registration.
                       </p>
                       <div className="mt-3 flex flex-wrap items-center gap-3">
-                        <button type="button" className="text-sm font-bold text-[#1e3a8a] underline underline-offset-4 cursor-pointer hover:text-[#1d4ed8] transition-colors" onClick={openCtRegistrationTask}>
+                        <button type="button" className="text-sm font-bold text-[#191D7C] underline underline-offset-4 cursor-pointer hover:text-[#1d4ed8] transition-colors" onClick={openCtRegistrationTask}>
                           Open CT registration task
                         </button>
                       </div>
@@ -2420,7 +2420,7 @@ function AttachmentUploadZone({ description, onDescriptionChange, onFiles, isUpl
       onDragOver={(event) => event.preventDefault()}
       onDrop={handleDrop}
     >
-      <UploadCloud className="mb-2 text-[#1e3a8a]" size={28} />
+      <UploadCloud className="mb-2 text-[#191D7C]" size={28} />
       <div className="text-[15px] font-extrabold text-slate-800">{isUploading ? "Uploading..." : "Upload attachments"}</div>
       <div className="mt-1 text-[12px] font-semibold text-slate-500">Write the description first, then choose one or more files to upload.</div>
       <div className="mt-4 grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
@@ -2440,7 +2440,7 @@ function AttachmentUploadZone({ description, onDescriptionChange, onFiles, isUpl
               toast.error("Please enter an attachment description first.");
             }
           }}
-          className={`inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-[14px] font-bold text-white transition ${!description.trim() || isUploading ? "bg-slate-300 pointer-events-none" : "bg-[#1e3a8a] hover:bg-[#1d4ed8]"}`}
+          className={`inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-[14px] font-bold text-white transition ${!description.trim() || isUploading ? "bg-slate-300 pointer-events-none" : "bg-[#191D7C] hover:bg-[#1d4ed8]"}`}
         >
           <UploadCloud size={16} />
           {isUploading ? "Uploading..." : "Upload files"}
@@ -2602,7 +2602,7 @@ function SearchableSelect({ id, value, options, searchValue, onSearchChange, onC
               }}
             >
               {placeholder}
-              {!value && <Check size={15} className="text-[#1e3a8a]" />}
+              {!value && <Check size={15} className="text-[#191D7C]" />}
             </button>
             {options.map((option) => {
               const idValue = optionId(option);
@@ -2611,7 +2611,7 @@ function SearchableSelect({ id, value, options, searchValue, onSearchChange, onC
                 <button
                   key={idValue}
                   type="button"
-                  className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[13px] hover:bg-slate-50 font-medium ${active ? "text-[#1e3a8a]" : "text-slate-700"}`}
+                  className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[13px] hover:bg-slate-50 font-medium ${active ? "text-[#191D7C]" : "text-slate-700"}`}
                   onClick={() => {
                     onChange(idValue);
                     setOpen(false);

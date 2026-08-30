@@ -383,7 +383,7 @@ export default function TaskDrawer({ taskId, canManage, onClose }) {
                       <div className="mb-3 space-y-3">
                         {comments.map((comment, idx) => (
                           <div key={idx} className="flex items-start gap-2.5">
-                            <div className="flex-shrink-0 h-7 w-7 rounded-full bg-[#1e3a8a] flex items-center justify-center text-[10px] font-extrabold text-white">
+                            <div className="flex-shrink-0 h-7 w-7 rounded-full bg-[#191D7C] flex items-center justify-center text-[10px] font-extrabold text-white">
                               {String(comment.author || "?").charAt(0).toUpperCase()}
                             </div>
                             <div className={`flex-1 rounded-xl border px-3 py-2 ${COMMENT_COLORS[idx % COMMENT_COLORS.length]}`}>

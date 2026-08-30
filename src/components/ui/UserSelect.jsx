@@ -245,17 +245,17 @@ export default function UserSelect({
                 aria-selected={!value}
                 onClick={() => handleSelect(null)}
                 className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[13px] transition ${
-                  focusedIndex === 0 ? "bg-blue-100 text-[#1e3a8a]" : !value ? "bg-blue-50 font-bold text-[#1e3a8a]" : "text-slate-600 hover:bg-slate-50"
+                  focusedIndex === 0 ? "bg-blue-100 text-[#191D7C]" : !value ? "bg-blue-50 font-bold text-[#191D7C]" : "text-slate-600 hover:bg-slate-50"
                 }`}
               >
                 <span>{allOptionLabel}</span>
-                {!value && <Check size={15} className="text-[#1e3a8a]" />}
+                {!value && <Check size={15} className="text-[#191D7C]" />}
               </button>
             )}
 
             {loading ? (
               <div className="flex items-center gap-2 px-3 py-3 text-[12px] text-slate-400">
-                <span className="h-3 w-3 animate-spin rounded-full border-2 border-slate-300 border-t-[#1e3a8a]" />
+                <span className="h-3 w-3 animate-spin rounded-full border-2 border-slate-300 border-t-[#191D7C]" />
                 Loading users...
               </div>
             ) : options.length === 0 ? (
@@ -276,9 +276,9 @@ export default function UserSelect({
                     onClick={() => handleSelect(u)}
                     className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[13px] transition ${
                       isFocused
-                        ? "bg-blue-100 text-[#1e3a8a]"
+                        ? "bg-blue-100 text-[#191D7C]"
                         : isSelected
-                        ? "bg-blue-50 font-bold text-[#1e3a8a]"
+                        ? "bg-blue-50 font-bold text-[#191D7C]"
                         : "text-slate-700 hover:bg-slate-50"
                     }`}
                   >
@@ -286,7 +286,7 @@ export default function UserSelect({
                       <div className="font-semibold text-slate-800">{u.name}</div>
                       {u.email && <div className="truncate text-[11px] text-slate-400">{u.email}</div>}
                     </div>
-                    {isSelected && <Check size={15} className="shrink-0 text-[#1e3a8a]" />}
+                    {isSelected && <Check size={15} className="shrink-0 text-[#191D7C]" />}
                   </button>
                 );
               })

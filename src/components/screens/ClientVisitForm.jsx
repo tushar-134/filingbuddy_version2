@@ -468,7 +468,7 @@ export default function ClientVisitForm() {
           </div>
 
           <div className="border-t border-[#e2e8f0] px-4 py-3">
-            <div className="flex h-8 items-center gap-2 rounded-lg border border-[#e2e8f0] bg-white px-3 text-[13px] transition focus-within:ring-2 focus-within:[--tw-ring-color:rgb(30_58_138_/_0.16)] focus-within:border-[#1e3a8a]">
+            <div className="flex h-8 items-center gap-2 rounded-lg border border-[#e2e8f0] bg-white px-3 text-[13px] transition focus-within:ring-2 focus-within:[--tw-ring-color:rgb(30_58_138_/_0.16)] focus-within:border-[#191D7C]">
               <Search className="shrink-0 text-slate-400" size={14} />
               <input
                 className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[13px] text-slate-900 outline-none placeholder:text-slate-400"
@@ -498,7 +498,7 @@ export default function ClientVisitForm() {
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-[13px] font-bold text-slate-900">{user.name}</div>
                     </div>
-                    <div className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border ${checked ? "border-[#1e3a8a] bg-[#1e3a8a] text-white" : "border-slate-300 bg-white text-transparent"}`}>
+                    <div className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border ${checked ? "border-[#191D7C] bg-[#191D7C] text-white" : "border-slate-300 bg-white text-transparent"}`}>
                       <UsersRound size={9} />
                     </div>
                   </button>

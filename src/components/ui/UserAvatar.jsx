@@ -36,7 +36,7 @@ export default function UserAvatar({ user, size = "md", className = "" }) {
   }
 
   return (
-    <div className={`grid shrink-0 place-items-center rounded-full bg-[#1e3a8a] font-black text-white ${sizeClass} ${className}`.trim()}>
+    <div className={`grid shrink-0 place-items-center rounded-full bg-[#191D7C] font-black text-white ${sizeClass} ${className}`.trim()}>
       {initials}
     </div>
   );

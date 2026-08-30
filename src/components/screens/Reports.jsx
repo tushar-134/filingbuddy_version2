@@ -142,7 +142,7 @@ function ClientTaskDrawer({ detail, loading, onClose }) {
                   <tbody>
                     {detail.items.map((task) => (
                       <tr key={task._id}>
-                        <td className="font-extrabold text-[#1e3a8a]">{task.taskId || "-"}</td>
+                        <td className="font-extrabold text-[#191D7C]">{task.taskId || "-"}</td>
                         <td>{task.taskType || "-"}</td>
                         <td>{formatStatus(task.status)}</td>
                         <td>{task.performedBy?.name || task.assignedTo?.name || "-"}</td>
@@ -227,7 +227,7 @@ function UserTaskDrawer({ detail, loading, onClose }) {
                   <tbody>
                     {detail.items.map((task) => (
                       <tr key={task._id}>
-                        <td className="font-extrabold text-[#1e3a8a]">{task.client?.legalName || "-"}</td>
+                        <td className="font-extrabold text-[#191D7C]">{task.client?.legalName || "-"}</td>
                         <td>{task.taskId || "-"}</td>
                         <td>{task.taskType || "-"}</td>
                         <td>{formatStatus(task.status)}</td>
@@ -408,10 +408,10 @@ export default function Reports() {
         {tiles.map(([name, key, Icon]) => (
           <Card
             key={key}
-            className={`cursor-pointer p-4 transition hover:-translate-y-0.5 hover:shadow-md ${activeReport === key ? "ring-2 ring-[#1e3a8a]" : ""}`}
+            className={`cursor-pointer p-4 transition hover:-translate-y-0.5 hover:shadow-md ${activeReport === key ? "ring-2 ring-[#191D7C]" : ""}`}
             onClick={() => selectReport(key)}
           >
-            <Icon className="mb-3 text-[#1e3a8a]" size={24} />
+            <Icon className="mb-3 text-[#191D7C]" size={24} />
             <div className="font-extrabold">{name}</div>
             <div className="mt-1 text-[12px] font-semibold text-slate-500">Generate and export report</div>
           </Card>
@@ -447,11 +447,11 @@ export default function Reports() {
             {state.activity.map((row, index) => (
               <tr key={row._id || `${activeReport}-${index}`}>
                 {columns.map(([label, render], cellIndex) => (
-                  <td key={label} className={cellIndex === 0 ? "font-extrabold text-[#1e3a8a]" : ""}>
+                  <td key={label} className={cellIndex === 0 ? "font-extrabold text-[#191D7C]" : ""}>
                     {activeReport === "client-wise" && label === "Client" && row.client?._id ? (
                       <button
                         type="button"
-                        className="font-extrabold text-[#1e3a8a] underline-offset-4 hover:underline"
+                        className="font-extrabold text-[#191D7C] underline-offset-4 hover:underline"
                         onClick={() => openClientTaskDetail(row)}
                       >
                         {asText(render(row))}
@@ -459,7 +459,7 @@ export default function Reports() {
                     ) : activeReport === "user-wise" && label === "User" && row.user?._id ? (
                       <button
                         type="button"
-                        className="font-extrabold text-[#1e3a8a] underline-offset-4 hover:underline"
+                        className="font-extrabold text-[#191D7C] underline-offset-4 hover:underline"
                         onClick={() => openUserTaskDetail(row)}
                       >
                         {asText(render(row))}
