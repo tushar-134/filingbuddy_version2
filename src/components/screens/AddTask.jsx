@@ -20,6 +20,7 @@ import Toggle from "../ui/Toggle.jsx";
 import UnsavedChangesGuard from "../ui/UnsavedChangesGuard.jsx";
 import CustomSelect from "../ui/CustomSelect.jsx";
 import UserSelect from "../ui/UserSelect.jsx";
+import DatePickerInput, { displayToApiDate, apiToDisplayDate } from "../ui/DatePickerInput.jsx";
 import { openDocumentSafely } from "../../utils/mediaUrl.js";
 
 export default function AddTask() {
@@ -202,14 +203,14 @@ export default function AddTask() {
         client: task.client?._id || task.clientId || (typeof task.client === "string" ? "" : task.client) || "",
         // Handle both mapped shape (assignedId) and raw API shape (assignedTo._id)
         assigned: task.assignedTo?._id || task.assignedId || (typeof task.assignedTo === "string" ? task.assignedTo : "") || "",
-        dueDate: task.dueDate?.slice?.(0, 10) || "",
+        dueDate: apiToDisplayDate(task.dueDate?.slice?.(0, 10)) || task.dueDate || "",
         periodFY: task.periodFY || "",
         periodQuarter: task.periodQuarter || "",
         description: task.description || "",
         frequency: task.recurringConfig?.frequency || "monthly",
         daysBeforeDue: task.recurringConfig?.daysBeforeDue || 15,
-        nextDue: task.recurringConfig?.nextDueDate?.slice?.(0, 10) || "",
-        endDate: task.recurringConfig?.endDate?.slice?.(0, 10) || "",
+        nextDue: apiToDisplayDate(task.recurringConfig?.nextDueDate?.slice?.(0, 10)) || task.recurringConfig?.nextDueDate || "",
+        endDate: apiToDisplayDate(task.recurringConfig?.endDate?.slice?.(0, 10)) || task.recurringConfig?.endDate || "",
       });
       setAttachments(mapAttachmentRows(task.attachments || []));
       setStep(3);
@@ -375,8 +376,9 @@ export default function AddTask() {
       toast.error("Please select a client before submitting the task.");
       return;
     }
-    if (!details.dueDate) {
-      toast.error("Please choose a due date before submitting the task.");
+    const apiDueDate = displayToApiDate(details.dueDate);
+    if (!apiDueDate) {
+      toast.error("Please choose a valid due date (dd/mm/yyyy) before submitting the task.");
       return;
     }
     setSubmitting(true);
@@ -395,7 +397,7 @@ export default function AddTask() {
         taskType: type,
         client: details.client,
         assignedTo: details.assigned || undefined,
-        dueDate: details.dueDate,
+        dueDate: apiDueDate,
         // Structured period fields — send only when their respective toggle is visible.
         periodFY: showFY ? (details.periodFY || undefined) : undefined,
         periodQuarter: showQuarter ? (details.periodQuarter || undefined) : undefined,
@@ -404,8 +406,8 @@ export default function AddTask() {
         recurringConfig: effectiveRecurring ? {
           frequency: details.frequency,
           daysBeforeDue: details.daysBeforeDue,
-          nextDueDate: details.nextDue,
-          endDate: details.endDate || undefined
+          nextDueDate: displayToApiDate(details.nextDue) || undefined,
+          endDate: displayToApiDate(details.endDate) || undefined
         } : undefined,
         isAwaitingFta: false,
         status: isEditMode ? savedStatus : "not_started",
@@ -454,12 +456,19 @@ export default function AddTask() {
       navigate("/tasks/list");
     } catch (error) {
       const fallback = isEditMode ? "Unable to save task right now." : "Unable to create task right now.";
-      const message = error?.response?.data?.errors?.[0]?.msg || error?.response?.data?.message || error?.message || fallback;
+      const message = getApiErrorMessage(error) || fallback;
       toast.error(message);
     } finally {
       setSubmitting(false);
     }
   }
+
+function getApiErrorMessage(error) {
+  const data = error?.response?.data;
+  if (data?.message) return data.message;
+  if (Array.isArray(data?.errors) && data.errors[0]?.msg) return data.errors[0].msg;
+  return "";
+}
 
   return (
     <div className="space-y-5">
@@ -520,7 +529,14 @@ export default function AddTask() {
                 allOptionLabel="Unassigned"
               />
             </Field>
-            <Field label="Due Date*" field="taskDueDate"><input className="input" type="date" value={details.dueDate} onChange={(e) => handleRecurrenceChange({ dueDate: e.target.value })} /></Field>
+            <Field label="Due Date*" field="taskDueDate">
+              <DatePickerInput
+                id="taskDueDate"
+                className="input"
+                value={details.dueDate}
+                onChange={(e) => handleRecurrenceChange({ dueDate: e.target.value })}
+              />
+            </Field>
             {showFY && (
               <Field 
                 label={
@@ -607,10 +623,20 @@ export default function AddTask() {
                       </select>
                     </Field>
                     <Field label="Next Due Date" field="taskNextDueDate">
-                      <input className="input" type="date" value={details.nextDue} onChange={(e) => setDetails({ ...details, nextDue: e.target.value })} />
+                      <DatePickerInput
+                        id="taskNextDueDate"
+                        className="input"
+                        value={details.nextDue}
+                        onChange={(e) => setDetails({ ...details, nextDue: e.target.value })}
+                      />
                     </Field>
                     <Field label="End Date" field="taskRecurringEndDate">
-                      <input className="input" type="date" value={details.endDate} onChange={(e) => setDetails({ ...details, endDate: e.target.value })} />
+                      <DatePickerInput
+                        id="taskRecurringEndDate"
+                        className="input"
+                        value={details.endDate}
+                        onChange={(e) => setDetails({ ...details, endDate: e.target.value })}
+                      />
                     </Field>
                   </div>
 
@@ -800,7 +826,8 @@ function openAttachmentFile(attachment) {
 
 function calculateFrontendNextDue(dueDateStr, frequency) {
   if (!dueDateStr) return "";
-  const baseDate = new Date(dueDateStr);
+  const isoStr = displayToApiDate(dueDateStr) || dueDateStr;
+  const baseDate = new Date(isoStr);
   if (isNaN(baseDate.getTime())) return "";
 
   const nextDate = new Date(baseDate);
@@ -825,7 +852,8 @@ function calculateFrontendNextDue(dueDateStr, frequency) {
   }
 
   try {
-    return nextDate.toISOString().slice(0, 10);
+    const iso = nextDate.toISOString().slice(0, 10);
+    return apiToDisplayDate(iso);
   } catch (e) {
     return "";
   }

@@ -17,6 +17,7 @@ import { useTasks } from "../../hooks/useTasks";
 import { sortOptionsWithOtherLast } from "../../utils/optionSort";
 import { toSentenceCase } from "../../utils/textCase";
 import { formatDateDDMMYYYY } from "../../utils/adapterUtils.js";
+import DatePickerInput from "../ui/DatePickerInput.jsx";
 import Badge from "../ui/Badge.jsx";
 import Button from "../ui/Button.jsx";
 import Card from "../ui/Card.jsx";
@@ -309,10 +310,9 @@ export default function FtaTracker() {
 
                 {/* Due Date */}
                 <FilterField label="Due Date" htmlFor="fta-filter-due-date">
-                  <input
+                  <DatePickerInput
                     id="fta-filter-due-date"
                     className="input"
-                    type="date"
                     value={filters.dueDate}
                     onChange={(e) => updateFilter("dueDate", e.target.value)}
                   />

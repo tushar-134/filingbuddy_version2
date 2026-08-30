@@ -21,6 +21,7 @@ import Table from "../ui/Table.jsx";
 import TaskDrawer from "../ui/TaskDrawer.jsx";
 import UserSelect from "../ui/UserSelect.jsx";
 import { DATE_RANGE_OPTIONS, getDateRangeBounds, getLast3MonthsBounds } from "../../utils/dateRanges.js";
+import DatePickerInput, { displayToApiDate, apiToDisplayDate } from "../ui/DatePickerInput.jsx";
 
 const COLUMN_DEFS = [
   { key: "taskId", label: "Task ID", defaultOn: true, description: "Unique task identifier" },
@@ -201,29 +202,6 @@ function formatDateTime(dateStr) {
   } catch {
     return { date: dateStr, time: null };
   }
-}
-
-function displayToApiDate(value) {
-  if (!value) return "";
-  const match = String(value).trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-  if (match) {
-    const [, day, month, year] = match;
-    return `${year}-${month}-${day}`;
-  }
-  if (/^\d{4}-\d{2}-\d{2}$/.test(String(value).trim())) {
-    return String(value).trim();
-  }
-  return "";
-}
-
-function apiToDisplayDate(value) {
-  if (!value) return "";
-  const match = String(value).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (match) {
-    const [, year, month, day] = match;
-    return `${day}/${month}/${year}`;
-  }
-  return String(value);
 }
 
 function StatusPill({ status }) {
@@ -450,7 +428,7 @@ export default function TaskList() {
       taskId: deferredColumnFilters.taskId || undefined,
       client: deferredColumnFilters.client || undefined,
       type: deferredColumnFilters.type || undefined,
-      dueDate: deferredColumnFilters.dueDate || undefined,
+      dueDate: displayToApiDate(deferredColumnFilters.dueDate) || deferredColumnFilters.dueDate || undefined,
       assigned: deferredColumnFilters.assigned || undefined,
       remarks: deferredColumnFilters.remarks || undefined,
       recurring: deferredColumnFilters.recurring || undefined,
@@ -753,31 +731,31 @@ export default function TaskList() {
               <>
                 <label htmlFor="task-list-from-date" className="flex items-center gap-1.5">
                   <span className="text-[11px] font-extrabold uppercase tracking-wide text-slate-500">From</span>
-                  <input
-                    id="task-list-from-date"
-                    className="input h-8 w-[120px] text-[13px]"
-                    type="text"
-                    placeholder="dd/mm/yyyy"
-                    value={customFromDate}
-                    onChange={(e) => {
-                      setPage(1);
-                      setCustomFromDate(e.target.value);
-                    }}
-                  />
+                  <div className="w-[140px]">
+                    <DatePickerInput
+                      id="task-list-from-date"
+                      className="input h-8 text-[13px]"
+                      value={customFromDate}
+                      onChange={(e) => {
+                        setPage(1);
+                        setCustomFromDate(e.target.value);
+                      }}
+                    />
+                  </div>
                 </label>
                 <label htmlFor="task-list-to-date" className="flex items-center gap-1.5">
                   <span className="text-[11px] font-extrabold uppercase tracking-wide text-slate-500">To</span>
-                  <input
-                    id="task-list-to-date"
-                    className="input h-8 w-[120px] text-[13px]"
-                    type="text"
-                    placeholder="dd/mm/yyyy"
-                    value={customToDate}
-                    onChange={(e) => {
-                      setPage(1);
-                      setCustomToDate(e.target.value);
-                    }}
-                  />
+                  <div className="w-[140px]">
+                    <DatePickerInput
+                      id="task-list-to-date"
+                      className="input h-8 text-[13px]"
+                      value={customToDate}
+                      onChange={(e) => {
+                        setPage(1);
+                        setCustomToDate(e.target.value);
+                      }}
+                    />
+                  </div>
                 </label>
               </>
             )}
@@ -973,10 +951,9 @@ export default function TaskList() {
 
             {/* Due Date */}
             <FilterField label="Due Date" htmlFor="task-filter-due-date">
-              <input
+              <DatePickerInput
                 id="task-filter-due-date"
                 className="input"
-                type="date"
                 value={columnFilters.dueDate}
                 onChange={(event) => updateColumnFilter("dueDate", event.target.value)}
               />

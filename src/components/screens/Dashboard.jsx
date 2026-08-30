@@ -14,6 +14,7 @@ import StatusPill from "../ui/StatusPill.jsx";
 import Table from "../ui/Table.jsx";
 import TaskDrawer from "../ui/TaskDrawer.jsx";
 import { DATE_RANGE_OPTIONS, getDateRangeBounds, getLast3MonthsBounds } from "../../utils/dateRanges.js";
+import DatePickerInput, { displayToApiDate, apiToDisplayDate } from "../ui/DatePickerInput.jsx";
 
 const categoryLabels = {
   CT: "Corporate Tax",
@@ -93,8 +94,8 @@ export default function Dashboard() {
     let isCurrentRequest = true;
     let fromDate, toDate;
     if (dateRange === "custom") {
-      fromDate = customFromDate || undefined;
-      toDate = customToDate || undefined;
+      fromDate = displayToApiDate(customFromDate) || customFromDate || undefined;
+      toDate = displayToApiDate(customToDate) || customToDate || undefined;
     } else {
       const bounds = getDateRangeBounds(dateRange);
       fromDate = bounds.fromDate;
@@ -235,8 +236,8 @@ export default function Dashboard() {
     setDateRange(newRange);
     if (newRange === "custom" && (!customFromDate || !customToDate)) {
       const bounds = getLast3MonthsBounds();
-      if (!customFromDate) setCustomFromDate(bounds.fromDate);
-      if (!customToDate) setCustomToDate(bounds.toDate);
+      if (!customFromDate) setCustomFromDate(apiToDisplayDate(bounds.fromDate));
+      if (!customToDate) setCustomToDate(apiToDisplayDate(bounds.toDate));
     }
   };
 
@@ -265,23 +266,25 @@ export default function Dashboard() {
             <>
               <div className="flex items-center gap-1.5">
                 <span className="text-[11px] font-extrabold uppercase tracking-wide text-slate-500">From</span>
-                <input
-                  id="dashboard-from-date"
-                  className="input h-9 text-[13px] w-[130px] border border-[#e2e8f0] bg-white rounded-lg px-2"
-                  type="date"
-                  value={customFromDate}
-                  onChange={(e) => setCustomFromDate(e.target.value)}
-                />
+                <div className="w-[140px]">
+                  <DatePickerInput
+                    id="dashboard-from-date"
+                    className="input h-9 text-[13px] border border-[#e2e8f0] bg-white rounded-lg px-2"
+                    value={customFromDate}
+                    onChange={(e) => setCustomFromDate(e.target.value)}
+                  />
+                </div>
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="text-[11px] font-extrabold uppercase tracking-wide text-slate-500">To</span>
-                <input
-                  id="dashboard-to-date"
-                  className="input h-9 text-[13px] w-[130px] border border-[#e2e8f0] bg-white rounded-lg px-2"
-                  type="date"
-                  value={customToDate}
-                  onChange={(e) => setCustomToDate(e.target.value)}
-                />
+                <div className="w-[140px]">
+                  <DatePickerInput
+                    id="dashboard-to-date"
+                    className="input h-9 text-[13px] border border-[#e2e8f0] bg-white rounded-lg px-2"
+                    value={customToDate}
+                    onChange={(e) => setCustomToDate(e.target.value)}
+                  />
+                </div>
               </div>
             </>
           )}

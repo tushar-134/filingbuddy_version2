@@ -15,6 +15,7 @@ import Card from "../ui/Card.jsx";
 import CustomFieldModal from "../ui/CustomFieldModal.jsx";
 import TaskDrawer from "../ui/TaskDrawer.jsx";
 import UserSelect from "../ui/UserSelect.jsx";
+import DatePickerInput, { displayToApiDate, apiToDisplayDate } from "../ui/DatePickerInput.jsx";
 import { DIAL_CODE_OPTIONS } from "../../utils/dialCodeOptions.js";
 import { getPhoneNumberSpec, normalizeDialCode, normalizePhoneNumber } from "../../utils/phoneUtils.js";
 import { toSentenceCase } from "../../utils/textCase";
@@ -544,15 +545,15 @@ export default function AddClient() {
         correspondence: client.correspondenceAddress?.street || "",
         vatTrn: client.vatDetails?.trn || "",
         vatStatus: nextVatStatus,
-        vatDate: client.vatDetails?.registrationDate?.slice?.(0, 10) || "",
-        vatDeregDate: client.vatDetails?.deregistrationDate?.slice?.(0, 10) || "",
+        vatDate: apiToDisplayDate(client.vatDetails?.registrationDate?.slice?.(0, 10)) || "",
+        vatDeregDate: apiToDisplayDate(client.vatDetails?.deregistrationDate?.slice?.(0, 10)) || "",
         vatFreq: normalizeVatFilingFrequency(client.vatDetails?.filingFrequency, nextFye),
         vatRegistrationTask: nextVatRegistrationTask,
         vatRegistrationTaskId: nextVatRegistrationTaskId,
         ctTin: client.ctDetails?.tin || "",
         ctStatus: nextCtStatus,
-        ctDate: client.ctDetails?.registrationDate?.slice?.(0, 10) || "",
-        ctDeregDate: client.ctDetails?.deregistrationDate?.slice?.(0, 10) || "",
+        ctDate: apiToDisplayDate(client.ctDetails?.registrationDate?.slice?.(0, 10)) || "",
+        ctDeregDate: apiToDisplayDate(client.ctDetails?.deregistrationDate?.slice?.(0, 10)) || "",
         ctRegistrationTask: nextCtRegistrationTask,
         ctRegistrationTaskId: nextCtRegistrationTaskId,
         group: client.group?._id || client.group || "",
@@ -618,8 +619,8 @@ export default function AddClient() {
  
       setLicencesRaw((client.tradeLicences || []).length ? client.tradeLicences.map((licence) => ({
         number: licence.licenceNumber || "",
-        issue: licence.issueDate?.slice?.(0, 10) || "",
-        expiry: licence.expiryDate?.slice?.(0, 10) || "",
+        issue: apiToDisplayDate(licence.issueDate?.slice?.(0, 10)) || "",
+        expiry: apiToDisplayDate(licence.expiryDate?.slice?.(0, 10)) || "",
         authority: licence.issuingAuthority || "",
         type: normalizeLicenceTypeLabel(licence.licenceType),
         email: licence.officialEmail || "",
@@ -643,11 +644,11 @@ export default function AddClient() {
         alternate: person.alternateEmail || "",
         primary: Boolean(person.isOfficial),
         eid: person.emiratesId?.number || "",
-        eidIssue: person.emiratesId?.issueDate?.slice?.(0, 10) || "",
-        eidExpiry: person.emiratesId?.expiryDate?.slice?.(0, 10) || "",
+        eidIssue: apiToDisplayDate(person.emiratesId?.issueDate?.slice?.(0, 10)) || "",
+        eidExpiry: apiToDisplayDate(person.emiratesId?.expiryDate?.slice?.(0, 10)) || "",
         passport: person.passport?.number || "",
-        passportIssue: person.passport?.issueDate?.slice?.(0, 10) || "",
-        passportExpiry: person.passport?.expiryDate?.slice?.(0, 10) || "",
+        passportIssue: apiToDisplayDate(person.passport?.issueDate?.slice?.(0, 10)) || "",
+        passportExpiry: apiToDisplayDate(person.passport?.expiryDate?.slice?.(0, 10)) || "",
         issuingCountry: person.passport?.issuingCountry || primaryContact.passport?.issuingCountry || "United Arab Emirates",
         eidDocumentUrl: person.emiratesId?.documentUrl || "",
         eidDocumentName: person.emiratesId?.documentUrl ? person.emiratesId.documentUrl.split("/").pop() : "",
@@ -1229,8 +1230,8 @@ export default function AddClient() {
         payload.vatDetails = {
           trn: shouldShowVatRegistrationFields ? form.vatTrn : "",
           status: form.vatStatus === "Registered" ? "registered" : form.vatStatus === "Deregistered" ? "deregistered" : "not_registered",
-          registrationDate: shouldShowVatRegistrationFields ? form.vatDate : undefined,
-          deregistrationDate: form.vatStatus === "Deregistered" ? form.vatDeregDate || undefined : undefined,
+          registrationDate: shouldShowVatRegistrationFields ? displayToApiDate(form.vatDate) || undefined : undefined,
+          deregistrationDate: form.vatStatus === "Deregistered" ? displayToApiDate(form.vatDeregDate) || undefined : undefined,
           filingFrequency: shouldShowVatRegistrationFields ? normalizeVatFilingFrequency(form.vatFreq, form.fye) : undefined,
           registrationTask: form.vatRegistrationTask || undefined,
           registrationTaskId: form.vatRegistrationTaskId || undefined,
@@ -1238,8 +1239,8 @@ export default function AddClient() {
         payload.ctDetails = {
           tin: shouldShowCtRegistrationFields ? form.ctTin : "",
           status: form.ctStatus === "Registered" ? "registered" : form.ctStatus === "Deregistered" ? "deregistered" : "not_registered",
-          registrationDate: shouldShowCtRegistrationFields ? form.ctDate : undefined,
-          deregistrationDate: form.ctStatus === "Deregistered" ? form.ctDeregDate || undefined : undefined,
+          registrationDate: shouldShowCtRegistrationFields ? displayToApiDate(form.ctDate) || undefined : undefined,
+          deregistrationDate: form.ctStatus === "Deregistered" ? displayToApiDate(form.ctDeregDate) || undefined : undefined,
           financialYearEnd: form.fye,
           registrationTask: form.ctRegistrationTask || undefined,
           registrationTaskId: form.ctRegistrationTaskId || undefined,
@@ -1259,8 +1260,8 @@ export default function AddClient() {
         payload.tradeLicences = preparedTradeLicences
           .map(({ licence }) => ({
             licenceNumber: licence.number,
-            issueDate: licence.issue,
-            expiryDate: licence.expiry,
+            issueDate: displayToApiDate(licence.issue) || undefined,
+            expiryDate: displayToApiDate(licence.expiry) || undefined,
             issuingAuthority: licence.authority,
             licenceType: licence.type?.toLowerCase() || "",
             officialEmail: licence.email,
@@ -1280,15 +1281,15 @@ export default function AddClient() {
           isOfficial: c.primary,
           emiratesId: {
             number: c.eid,
-            issueDate: c.eidIssue,
-            expiryDate: c.eidExpiry,
+            issueDate: displayToApiDate(c.eidIssue) || undefined,
+            expiryDate: displayToApiDate(c.eidExpiry) || undefined,
             documentUrl: c.eidDocumentUrl || undefined,
           },
           passport: {
             number: c.passport,
             issuingCountry: c.issuingCountry,
-            issueDate: c.passportIssue,
-            expiryDate: c.passportExpiry,
+            issueDate: displayToApiDate(c.passportIssue) || undefined,
+            expiryDate: displayToApiDate(c.passportExpiry) || undefined,
             documentUrl: c.passportDocumentUrl || undefined,
           },
         }));
@@ -1518,12 +1519,12 @@ export default function AddClient() {
 
                           {/* Issue date */}
                           <Field label="Issue Date" field={`licence-issue-${i}`}>
-                            <input className="input" type="date" value={lic.issue} onChange={(e) => patch(i, { issue: e.target.value })} />
+                            <DatePickerInput id={`licence-issue-${i}`} className="input" value={lic.issue} onChange={(e) => patch(i, { issue: e.target.value })} />
                           </Field>
 
                           {/* Expiry date */}
                           <Field label="Expiry Date" field={`licence-expiry-${i}`}>
-                            <input className="input" type="date" value={lic.expiry} onChange={(e) => patch(i, { expiry: e.target.value })} />
+                            <DatePickerInput id={`licence-expiry-${i}`} className="input" value={lic.expiry} onChange={(e) => patch(i, { expiry: e.target.value })} />
                           </Field>
 
                           {/* Issuing Authority */}
@@ -1680,12 +1681,12 @@ export default function AddClient() {
 
                             {/* Emiratee Id Issue Date */}
                             <Field label="Emirates ID Issue Date" field={`contact-eid-issue-${i}`}>
-                              <input className="input" type="date" value={c.eidIssue} onChange={(e) => patch(i, { eidIssue: e.target.value })} />
+                              <DatePickerInput id={`contact-eid-issue-${i}`} className="input" value={c.eidIssue} onChange={(e) => patch(i, { eidIssue: e.target.value })} />
                             </Field>
 
                             {/* Emirates ID Expiry */}
                             <Field label="Emirates ID Expiry" field={`contact-eid-expiry-${i}`}>
-                              <input className="input" type="date" value={c.eidExpiry} onChange={(e) => patch(i, { eidExpiry: e.target.value })} />
+                              <DatePickerInput id={`contact-eid-expiry-${i}`} className="input" value={c.eidExpiry} onChange={(e) => patch(i, { eidExpiry: e.target.value })} />
                             </Field>
 
                             {/* Passport Number */}
@@ -1695,12 +1696,12 @@ export default function AddClient() {
 
                             {/* Passport Issue Date */}
                             <Field label="Passport Issue Date" field={`contact-passport-issue-${i}`}>
-                              <input className="input" type="date" value={c.passportIssue} onChange={(e) => patch(i, { passportIssue: e.target.value })} />
+                              <DatePickerInput id={`contact-passport-issue-${i}`} className="input" value={c.passportIssue} onChange={(e) => patch(i, { passportIssue: e.target.value })} />
                             </Field>
 
                             {/* Passport Expiry */}
                             <Field label="Passport Expiry" field={`contact-passport-expiry-${i}`}>
-                              <input className="input" type="date" value={c.passportExpiry} onChange={(e) => patch(i, { passportExpiry: e.target.value })} />
+                              <DatePickerInput id={`contact-passport-expiry-${i}`} className="input" value={c.passportExpiry} onChange={(e) => patch(i, { passportExpiry: e.target.value })} />
                             </Field>
 
                             {/* Passport Issuing Country */}
@@ -1791,7 +1792,7 @@ export default function AddClient() {
                       </Field>
 
                       <Field label="VAT Registration Date" field="client-vat-date">
-                        <input className="input bg-slate-100 text-slate-500 cursor-not-allowed" type="date" value={form.vatDate} readOnly={true} />
+                        <DatePickerInput id="client-vat-date" className="input bg-slate-100 text-slate-500 cursor-not-allowed" value={form.vatDate} readOnly={true} />
                       </Field>
 
                       <Field label="VAT Filing Frequency" field="client-vat-frequency">
@@ -1803,7 +1804,7 @@ export default function AddClient() {
                       </Field>
 
                       <Field label="VAT De-Registration Date" field="client-vat-dereg-date">
-                        <input className="input" type="date" value={form.vatDeregDate} onChange={(e) => update("vatDeregDate", e.target.value)} />
+                        <DatePickerInput id="client-vat-dereg-date" className="input" value={form.vatDeregDate} onChange={(e) => update("vatDeregDate", e.target.value)} />
                       </Field>
 
                       {!form.vatRegistrationTaskId ? (
@@ -1826,7 +1827,7 @@ export default function AddClient() {
                         <input className="input" inputMode="numeric" maxLength={15} placeholder="15 digits starting with 1" value={form.vatTrn} onChange={(e) => update("vatTrn", String(e.target.value || "").replace(/\D+/g, "").slice(0, 15))} />
                       </Field>
                       <Field label="VAT Registration Date" field="client-vat-date">
-                        <input className="input" type="date" value={form.vatDate} onChange={(e) => update("vatDate", e.target.value)} />
+                        <DatePickerInput id="client-vat-date" className="input" value={form.vatDate} onChange={(e) => update("vatDate", e.target.value)} />
                       </Field>
                       <Field label="VAT Filing Frequency" field="client-vat-frequency">
                         <select className="input" value={form.vatFreq} onChange={(e) => update("vatFreq", e.target.value)}>
@@ -1931,10 +1932,10 @@ export default function AddClient() {
                         <input className="input bg-slate-100 text-slate-500 cursor-not-allowed" value={form.ctTin} readOnly={true} />
                       </Field>
                       <Field label="CT Registration Date" field="client-ct-date">
-                        <input className="input bg-slate-100 text-slate-500 cursor-not-allowed" type="date" value={form.ctDate} readOnly={true} />
+                        <DatePickerInput id="client-ct-date" className="input bg-slate-100 text-slate-500 cursor-not-allowed" value={form.ctDate} readOnly={true} />
                       </Field>
                       <Field label="CT De-Registration Date" field="client-ct-dereg-date">
-                        <input className="input" type="date" value={form.ctDeregDate} onChange={(e) => update("ctDeregDate", e.target.value)} />
+                        <DatePickerInput id="client-ct-dereg-date" className="input" value={form.ctDeregDate} onChange={(e) => update("ctDeregDate", e.target.value)} />
                       </Field>
 
                       {!form.ctRegistrationTaskId ? (
@@ -1964,7 +1965,7 @@ export default function AddClient() {
                         <input className="input" value={form.ctTin} onChange={(e) => update("ctTin", e.target.value)} />
                       </Field>
                       <Field label="CT Registration Date" field="client-ct-date">
-                        <input className="input" type="date" value={form.ctDate} onChange={(e) => update("ctDate", e.target.value)} />
+                        <DatePickerInput id="client-ct-date" className="input" value={form.ctDate} onChange={(e) => update("ctDate", e.target.value)} />
                       </Field>
                     </>
                   ) : !form.ctRegistrationTaskId ? (
