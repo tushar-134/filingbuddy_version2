@@ -262,7 +262,7 @@ export default function Users({ setSettingsHeaderAction }) {
               <tr key={u.id}>
                 <td>
                   <div className="flex items-center gap-2">
-                    <div className="grid h-8 w-8 place-items-center rounded-full bg-[#1e3a8a] text-[11px] font-black text-white">
+                    <div className="grid h-8 w-8 place-items-center rounded-full bg-[#191D7C] text-[11px] font-black text-white">
                       {u.name.split(" ").map((n) => n[0]).join("")}
                     </div>
                     <span className="font-extrabold">{u.name}</span>
@@ -432,7 +432,7 @@ export default function Users({ setSettingsHeaderAction }) {
                 </select>
               </Field>
               <div className="rounded-xl border border-[#dbeafe] bg-blue-50/60 p-3">
-                <div className="text-[11px] font-black uppercase tracking-wider text-[#1e3a8a]">
+                <div className="text-[11px] font-black uppercase tracking-wider text-[#191D7C]">
                   {ROLE_DETAILS[form.role]?.summary}
                 </div>
                 <div className="mt-1 text-[13px] font-semibold text-slate-700">
@@ -570,7 +570,7 @@ function Role({ title, summary, text }) {
   return (
     <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
       <div className="font-extrabold">{title}</div>
-      <div className="mt-1 text-[11px] font-black uppercase tracking-wider text-[#1e3a8a]">{summary}</div>
+      <div className="mt-1 text-[11px] font-black uppercase tracking-wider text-[#191D7C]">{summary}</div>
       <div className="mt-1 text-[12px] font-semibold text-slate-500">{text}</div>
     </div>
   );

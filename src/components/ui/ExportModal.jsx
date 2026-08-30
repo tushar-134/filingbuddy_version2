@@ -70,7 +70,7 @@ export default function ExportModal({
                 <ChevronLeft size={16} />
               </button>
             )}
-            <div className="grid h-7 w-7 place-items-center rounded-lg bg-[#1e3a8a] text-white">
+            <div className="grid h-7 w-7 place-items-center rounded-lg bg-[#191D7C] text-white">
               <Upload size={14} />
             </div>
             <div>
@@ -101,10 +101,10 @@ export default function ExportModal({
                 <button
                   type="button"
                   onClick={onExportVisible}
-                  className="group w-full rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:border-[#1e3a8a] hover:bg-blue-50/50 hover:shadow-md"
+                  className="group w-full rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:border-[#191D7C] hover:bg-blue-50/50 hover:shadow-md"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="grid h-9 w-9 flex-none place-items-center rounded-lg bg-slate-100 text-slate-600 transition group-hover:bg-[#1e3a8a] group-hover:text-white">
+                    <div className="grid h-9 w-9 flex-none place-items-center rounded-lg bg-slate-100 text-slate-600 transition group-hover:bg-[#191D7C] group-hover:text-white">
                       <Columns size={16} />
                     </div>
                     <div>
@@ -196,7 +196,7 @@ export default function ExportModal({
                     >
                       <input
                         type="checkbox"
-                        className="h-4 w-4 rounded border-slate-300 accent-[#1e3a8a]"
+                        className="h-4 w-4 rounded border-slate-300 accent-[#191D7C]"
                         checked={selectedExportFields.has(f.key)}
                         onChange={() => toggleExportField(f.key)}
                       />
@@ -220,7 +220,7 @@ export default function ExportModal({
                       >
                         <input
                           type="checkbox"
-                          className="h-4 w-4 rounded border-slate-300 accent-[#1e3a8a]"
+                          className="h-4 w-4 rounded border-slate-300 accent-[#191D7C]"
                           checked={selectedExportFields.has(f.key)}
                           onChange={() => toggleExportField(f.key)}
                         />
@@ -245,7 +245,7 @@ export default function ExportModal({
                 type="button"
                 disabled={selectedExportFields.size === 0}
                 onClick={handleExportSelected}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#1e3a8a] px-4 py-2 text-[12px] font-extrabold text-white shadow-sm transition hover:bg-[#1e40af] disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#191D7C] px-4 py-2 text-[12px] font-extrabold text-white shadow-sm transition hover:bg-[#141766] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Upload size={13} />
                 Download

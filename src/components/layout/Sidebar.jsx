@@ -67,7 +67,7 @@ export default function Sidebar({ mobileOpen = false, onMobileClose = () => {}, 
       }),
     }))
     .filter((group) => group.links.length);
-  const asideContainerClass = `fixed left-0 top-0 z-50 flex h-dvh flex-col bg-gradient-to-b from-[#1e3a8a] to-[#172d6b] text-white shadow-[4px_0_32px_rgba(0,0,0,0.22)] transition-all duration-300 ease-[cubic-bezier(.4,0,.2,1)] 
+  const asideContainerClass = `fixed left-0 top-0 z-50 flex h-dvh flex-col bg-[#191D7C] text-white shadow-[4px_0_32px_rgba(0,0,0,0.22)] transition-all duration-300 ease-[cubic-bezier(.4,0,.2,1)] 
     w-[272px] max-w-[88vw] ${mobileOpen ? "translate-x-0" : "-translate-x-full"}
     lg:translate-x-0 ${collapsed ? "lg:w-[88px]" : "lg:w-[240px]"}`;
   return (
@@ -112,7 +112,7 @@ export default function Sidebar({ mobileOpen = false, onMobileClose = () => {}, 
             {visibleNavItems.map((group) => (
               <div key={group.section} className={collapsed ? "mb-0.5" : "mb-5"}>
                 {!collapsed && (
-                  <div className="mb-1.5 px-3 text-[9.5px] font-extrabold uppercase tracking-[.14em] text-white/38">
+                  <div className="mb-1.5 px-3 text-[9.5px] font-extrabold uppercase tracking-[.14em] text-white/50">
                     {group.section}
                   </div>
                 )}
@@ -127,8 +127,8 @@ export default function Sidebar({ mobileOpen = false, onMobileClose = () => {}, 
                         className={({ isActive }) =>
                           `group flex h-9 items-center gap-3 rounded-xl px-3 font-semibold transition-all duration-150 relative ${
                             isActive
-                              ? "bg-[#1e3a8a] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,.18),0_2px_8px_rgba(23,45,107,.26)]"
-                              : "text-white/70 hover:bg-[#172d6b] hover:text-white"
+                              ? "bg-white text-[#191D7C] shadow-md font-extrabold"
+                              : "text-white/80 hover:bg-white/12 hover:text-white"
                           } ${collapsed ? "justify-center" : ""}`
                         }
                       >

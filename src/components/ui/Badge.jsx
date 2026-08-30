@@ -4,7 +4,7 @@ const colors = {
   CT: "bg-purple-50 text-[#7c3aed]",
   Audit: "bg-emerald-50 text-[#059669]",
   Accounting: "bg-orange-50 text-[#ea580c]",
-  "MIS Reporting": "bg-blue-50 text-[#1e3a8a]",
+  "MIS Reporting": "bg-blue-50 text-[#191D7C]",
   "E-Invoicing": "bg-sky-50 text-[#0ea5e9]",
   Other: "bg-slate-100 text-[#64748b]",
 };

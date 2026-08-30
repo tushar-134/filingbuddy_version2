@@ -1,7 +1,7 @@
 export default function Button({ children, type = "button", variant = "primary", size = "md", className = "", ...props }) {
   // UI primitives centralize the original prototype styling so feature work does not fork button treatments.
   const variants = {
-    primary: "bg-[#1e3a8a] text-white hover:bg-[#162d6e]",
+    primary: "bg-[#191D7C] text-white hover:bg-[#141766]",
     accent: "bg-[#eab308] text-white hover:brightness-95",
     ghost: "bg-white text-slate-700 border border-[#e2e8f0] hover:bg-slate-50",
     danger: "bg-[#dc2626] text-white hover:brightness-95",

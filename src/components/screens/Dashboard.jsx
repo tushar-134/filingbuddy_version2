@@ -40,7 +40,7 @@ function getTileMeta(name) {
     case "VAT":
       return { icon: <Landmark size={18} />, color: "text-[#0284c7]" };
     case "Corporate Tax":
-      return { icon: <Briefcase size={18} />, color: "text-[#1e3a8a]" };
+      return { icon: <Briefcase size={18} />, color: "text-[#191D7C]" };
     case "Audit":
       return { icon: <ClipboardList size={18} />, color: "text-[#4f46e5]" };
     case "Accounting":
@@ -315,7 +315,7 @@ export default function Dashboard() {
           <button
             type="button"
             onClick={() => setSettingsOpen((open) => !open)}
-            className="grid h-9 w-9 place-items-center rounded-lg border border-[#e2e8f0] bg-white text-[#1e3a8a] shadow-sm transition hover:bg-slate-50"
+            className="grid h-9 w-9 place-items-center rounded-lg border border-[#e2e8f0] bg-white text-[#191D7C] shadow-sm transition hover:bg-slate-50"
             aria-label="Dashboard card priority settings"
             title="Dashboard Card Priority"
           >
@@ -343,7 +343,7 @@ export default function Dashboard() {
                       onDragOver={(event) => event.preventDefault()}
                       onDrop={() => moveDraftTile(name)}
                       onDragEnd={() => setDraggingTile("")}
-                      className={`flex cursor-grab items-center justify-between gap-3 rounded-xl border bg-white px-3 py-2 transition ${draggingTile === name ? "border-[#1e3a8a] opacity-70" : "border-slate-200 hover:border-[#1e3a8a]/40"} ${checked ? "" : "opacity-55"}`}
+                      className={`flex cursor-grab items-center justify-between gap-3 rounded-xl border bg-white px-3 py-2 transition ${draggingTile === name ? "border-[#191D7C] opacity-70" : "border-slate-200 hover:border-[#191D7C]/40"} ${checked ? "" : "opacity-55"}`}
                       title="Drag to reorder"
                     >
                       <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
@@ -351,7 +351,7 @@ export default function Dashboard() {
                           type="checkbox"
                           checked={checked}
                           onChange={() => toggleDraftTile(name)}
-                          className="h-4 w-4 rounded border-slate-300 text-[#1e3a8a] focus:ring-[#1e3a8a]"
+                          className="h-4 w-4 rounded border-slate-300 text-[#191D7C] focus:ring-[#191D7C]"
                         />
                         <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-slate-100 text-[11px] font-extrabold text-slate-500">{index + 1}</span>
                         <span className="truncate text-[13px] font-bold text-slate-800">{name}</span>
@@ -373,7 +373,7 @@ export default function Dashboard() {
                 <button
                   type="button"
                   onClick={saveDashboardSettings}
-                  className="h-9 rounded-lg bg-[#1e3a8a] px-4 text-[12px] font-extrabold text-white shadow-sm hover:bg-[#172f70]"
+                  className="h-9 rounded-lg bg-[#191D7C] px-4 text-[12px] font-extrabold text-white shadow-sm hover:bg-[#141766]"
                 >
                   Save Settings
                 </button>
@@ -384,7 +384,7 @@ export default function Dashboard() {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat icon={<FileText size={18} />} label="Total Clients" value={stats.totalClients || 0} color="text-[#1e3a8a]" onClick={() => navigate("/clients/list")} />
+        <Stat icon={<FileText size={18} />} label="Total Clients" value={stats.totalClients || 0} color="text-[#191D7C]" onClick={() => navigate("/clients/list")} />
         <Stat
           icon={<Clock size={18} />}
           label="Pending Tasks"
@@ -484,7 +484,7 @@ export default function Dashboard() {
               const taskMongoId = task._id || item._id;
               return (
                 <tr key={item._id || item.taskId}>
-                  <td className="font-extrabold text-[#1e3a8a]">
+                  <td className="font-extrabold text-[#191D7C]">
                     {taskMongoId ? (
                       <button
                         className="task-id-link"

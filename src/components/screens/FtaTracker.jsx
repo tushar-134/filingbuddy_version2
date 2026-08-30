@@ -42,10 +42,10 @@ const TABS = [
     label: "In Review",
     statusMatch: "In review",
     icon: Clock,
-    color: "#1e3a8a",
+    color: "#191D7C",
     bg: "bg-blue-50",
-    text: "text-[#1e3a8a]",
-    border: "border-[#1e3a8a]",
+    text: "text-[#191D7C]",
+    border: "border-[#191D7C]",
     description:
       "Initial state for all FTA submissions. Tasks remain here until FTA takes action.",
   },
@@ -204,7 +204,7 @@ export default function FtaTracker() {
               className={[
                 "flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors duration-150",
                 hasFilters
-                  ? "bg-[#1e3a8a] text-white shadow-sm shadow-blue-200"
+                  ? "bg-[#191D7C] text-white shadow-sm shadow-blue-200"
                   : "bg-white text-slate-400 ring-1 ring-slate-200 group-hover:text-slate-600",
               ].join(" ")}
             >
@@ -213,13 +213,13 @@ export default function FtaTracker() {
             <span
               className={[
                 "text-[11px] font-extrabold uppercase tracking-widest",
-                hasFilters ? "text-[#1e3a8a]" : "text-slate-500",
+                hasFilters ? "text-[#191D7C]" : "text-slate-500",
               ].join(" ")}
             >
               Filter Options
             </span>
             {hasFilters && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#1e3a8a] px-2 py-0.5 text-[10px] font-extrabold text-white">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#191D7C] px-2 py-0.5 text-[10px] font-extrabold text-white">
                 {activeFilterSummary.length} active
               </span>
             )}
@@ -240,7 +240,7 @@ export default function FtaTracker() {
               className={[
                 "transition-all duration-200",
                 filtersOpen ? "rotate-180" : "",
-                hasFilters ? "text-[#1e3a8a]" : "text-slate-400",
+                hasFilters ? "text-[#191D7C]" : "text-slate-400",
               ].join(" ")}
             />
           </span>
@@ -389,7 +389,7 @@ export default function FtaTracker() {
                     currentTab.id === "additional_query" ? "bg-yellow-50/60" : ""
                   }
                 >
-                  <td className="font-extrabold text-[#1e3a8a]">
+                  <td className="font-extrabold text-[#191D7C]">
                     <button
                       className="task-id-link"
                       onClick={() => setDrawerTaskId(item.id)}
@@ -463,7 +463,7 @@ export default function FtaTracker() {
 
 function InfoPill({ tone, label }) {
   const styles = {
-    navy: "bg-[#1e3a8a]/10 text-[#1e3a8a]",
+    navy: "bg-[#191D7C]/10 text-[#191D7C]",
     slate: "bg-slate-100 text-slate-600",
     amber: "bg-amber-50 text-amber-600",
     blue: "bg-blue-100 text-blue-700",
@@ -527,7 +527,7 @@ function FtaStatusBadge({ status }) {
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-[11px] font-extrabold text-[#1e3a8a]">
+    <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-[11px] font-extrabold text-[#191D7C]">
       <Clock size={11} /> In Review
     </span>
   );

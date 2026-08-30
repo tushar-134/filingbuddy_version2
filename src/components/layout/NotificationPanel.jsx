@@ -117,7 +117,7 @@ export default function NotificationPanel({ open, onClose, onOpenTask }) {
       }`}
     >
       {/* ── Header ─────────────────────────────────────────────────────── */}
-      <div className="bg-gradient-to-r from-[#1e3a8a] to-[#1d4ed8] px-4 py-3">
+      <div className="bg-gradient-to-r from-[#191D7C] to-[#1d4ed8] px-4 py-3">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Bell size={14} className="text-white/70" />

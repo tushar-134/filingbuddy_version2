@@ -369,11 +369,11 @@ export default function ClientVisits() {
                   {visit.client?._id ? (
                     <button
                       type="button"
-                      className="group inline-flex items-center gap-2 text-left font-black text-[#1e3a8a] hover:underline cursor-pointer"
+                      className="group inline-flex items-center gap-2 text-left font-black text-[#191D7C] hover:underline cursor-pointer"
                       onClick={() => setHistoryClient({ id: visit.client._id, name: visit.clientName })}
                     >
                       <span>{visit.clientName}</span>
-                      <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#1e3a8a] text-white shadow-sm transition group-hover:bg-[#172d6b] group-hover:translate-x-0.5">
+                      <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#191D7C] text-white shadow-sm transition group-hover:bg-[#111450] group-hover:translate-x-0.5">
                         <CircleChevronRight size={16} strokeWidth={2.5} />
                       </span>
                     </button>

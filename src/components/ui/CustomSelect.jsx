@@ -125,7 +125,7 @@ export default function CustomSelect({
                   role="option"
                   aria-selected={isSelected}
                   className={`cursor-pointer rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors ${
-                    isFocused ? "bg-blue-100/80 text-[#1e3a8a]" : isSelected ? "bg-blue-50/70 text-[#1e3a8a]" : "text-slate-700 hover:bg-blue-50 hover:text-[#1e3a8a]"
+                    isFocused ? "bg-blue-100/80 text-[#191D7C]" : isSelected ? "bg-blue-50/70 text-[#191D7C]" : "text-slate-700 hover:bg-blue-50 hover:text-[#191D7C]"
                   }`}
                   onClick={() => {
                     onChange(opt.value);

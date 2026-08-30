@@ -349,7 +349,7 @@ export default function Contacts() {
               <tr key={contact.id}>
                 <td>
                   <div className="flex items-center gap-2">
-                    <div className="grid h-8 w-8 place-items-center rounded-full bg-[#1e3a8a] text-[11px] font-black text-white">
+                    <div className="grid h-8 w-8 place-items-center rounded-full bg-[#191D7C] text-[11px] font-black text-white">
                       {contact.authorityName.split(" ").map((part) => part[0]).join("").slice(0, 2)}
                     </div>
                     <div className="font-extrabold">{contact.authorityName}</div>
