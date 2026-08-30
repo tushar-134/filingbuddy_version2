@@ -1,5 +1,6 @@
 import { NavLink } from "react-router-dom";
 import { useEffect } from "react";
+import Logo from "../ui/Logo";
 import { X, ClipboardList, ContactRound, FilePlus2, Files, LayoutDashboard, Upload, UserRoundPlus, PieChart, Landmark, Settings2, MapPinned, ChevronRight, ChevronLeft } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useApp } from "../../context/AppContext";
@@ -94,14 +95,7 @@ export default function Sidebar({ mobileOpen = false, onMobileClose = () => {}, 
           <div className={`flex items-center ${collapsed ? "justify-center" : "justify-between"} gap-3 px-4 py-3.5 min-h-[56px] border-b border-white/10 shrink-0`}>
             <div className="flex items-center gap-3">
               <div className="flex h-10 items-center justify-center p-1.5 rounded-xl bg-white/10 border border-white/10 shadow-lg shrink-0">
-                <img 
-                  src="https://filingbuddy.global/admin/assets/images/uploads/logo/logo2.svg" 
-                  alt="Filing Buddy" 
-                  className="h-7 w-auto"
-                  onError={(e) => {
-                    e.target.src = "https://filingbuddy.global/admin/assets/images/uploads/logo/logo2.svg";
-                  }}
-                />
+                <Logo variant="light" className="h-7 w-auto" />
               </div>
             </div>
             {/* Mobile Close Button */}

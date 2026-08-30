@@ -92,7 +92,7 @@ function clientWisePipeline(range) {
     {
       $group: {
         _id: "$client",
-        total: { $sum: 1 },
+        total: { $sum: { $cond: [{ $eq: ["$status", "not_required"] }, 0, 1] } },
         not_started: { $sum: { $cond: [{ $eq: ["$status", "not_started"] }, 1, 0] } },
         wip: { $sum: { $cond: [{ $eq: ["$status", "wip"] }, 1, 0] } },
         completed: { $sum: { $cond: [{ $eq: ["$status", "completed"] }, 1, 0] } },
@@ -149,7 +149,7 @@ function userWisePipeline(range) {
     {
       $group: {
         _id: "$assignedTo",
-        total: { $sum: 1 },
+        total: { $sum: { $cond: [{ $eq: ["$status", "not_required"] }, 0, 1] } },
         not_started: { $sum: { $cond: [{ $eq: ["$status", "not_started"] }, 1, 0] } },
         wip: { $sum: { $cond: [{ $eq: ["$status", "wip"] }, 1, 0] } },
         completed: { $sum: { $cond: [{ $eq: ["$status", "completed"] }, 1, 0] } },
@@ -203,6 +203,7 @@ exports.clientTaskDetail = async (req, res, next) => {
     const tasks = await Task.find({
       client: client._id,
       ...dateMatch("updatedAt", range),
+      status: { $ne: "not_required" },
     })
       .populate("assignedTo", "name email role")
       .sort({ updatedAt: -1, createdAt: -1 });
@@ -247,6 +248,7 @@ exports.userTaskDetail = async (req, res, next) => {
     const tasks = await Task.find({
       assignedTo: user._id,
       ...dateMatch("updatedAt", range),
+      status: { $ne: "not_required" },
     })
       .populate("client", "legalName fileNo")
       .populate("assignedTo", "name email role")
@@ -288,7 +290,7 @@ exports.overdue = async (req, res, next) => {
   try {
     const range = parseRange(req.query);
     const page = parsePage(req.query.page);
-    const query = { ...dateMatch("updatedAt", range), dueDate: { $lt: new Date() }, status: { $ne: "completed" } };
+    const query = { ...dateMatch("updatedAt", range), dueDate: { $lt: new Date() }, status: { $nin: ["completed", "not_required"] } };
     const [tasks, total] = await Promise.all([
       Task.find(query).populate("client", "legalName").populate("assignedTo", "name").sort({ updatedAt: -1 }).skip((page - 1) * PAGE_LIMIT).limit(PAGE_LIMIT),
       Task.countDocuments(query),
@@ -336,7 +338,7 @@ exports.exportCsv = async (req, res, next) => {
     } else {
       const query = {
         ...dateMatch("updatedAt", range),
-        ...(report === "overdue" ? { dueDate: { $lt: new Date() }, status: { $ne: "completed" } } : { isAwaitingFta: true }),
+        ...(report === "overdue" ? { dueDate: { $lt: new Date() }, status: { $nin: ["completed", "not_required"] } } : { isAwaitingFta: true }),
       };
       writeCsvRow(res, report === "overdue"
         ? ["Task ID", "Client", "Assigned To", "Task Name", "Category", "Due Date", "Days Overdue", "Last Updated"]

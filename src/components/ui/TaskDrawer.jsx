@@ -36,14 +36,38 @@ const COMMENT_COLORS = [
 
 function formatDate(dateStr) {
   if (!dateStr) return "-";
-  const d = new Date(dateStr);
-  return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+  try {
+    const trimmed = String(dateStr).trim().slice(0, 10);
+    const parts = trimmed.split("-");
+    if (parts.length === 3 && parts[0].length === 4) {
+      const [year, month, day] = parts;
+      return `${day}/${month}/${year}`;
+    }
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return dateStr;
+    const day = String(d.getDate()).padStart(2, "0");
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const year = d.getFullYear();
+    return `${day}/${month}/${year}`;
+  } catch {
+    return dateStr;
+  }
 }
 
 function formatDateTime(dateStr) {
   if (!dateStr) return "-";
-  const d = new Date(dateStr);
-  return `${d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })} at ${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
+  try {
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return dateStr;
+    const day = String(d.getDate()).padStart(2, "0");
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const year = d.getFullYear();
+    const date = `${day}/${month}/${year}`;
+    const time = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: true });
+    return `${date} at ${time}`;
+  } catch {
+    return dateStr;
+  }
 }
 
 function daysOverdue(dueDate, status) {
@@ -367,9 +391,9 @@ export default function TaskDrawer({ taskId, canManage, onClose }) {
                                 <span className="text-[11px] font-extrabold text-slate-700">{comment.author || "—"}</span>
                                 {comment.at && (
                                   <span className="text-[10px] text-slate-400">
-                                    {new Date(comment.at).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}
+                                    {formatDate(comment.at)}
                                     {" at "}
-                                    {new Date(comment.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}
+                                    {new Date(comment.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: true })}
                                   </span>
                                 )}
                               </div>

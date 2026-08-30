@@ -66,3 +66,14 @@ export function getDateRangeBounds(rangeType) {
     toDate: formatDate(toDate),
   };
 }
+
+export function getLast3MonthsBounds() {
+  const now = new Date();
+  const threeMonthsAgo = new Date(now);
+  threeMonthsAgo.setMonth(now.getMonth() - 3);
+  return {
+    fromDate: formatDate(threeMonthsAgo),
+    toDate: formatDate(now),
+  };
+}
+

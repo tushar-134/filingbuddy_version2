@@ -94,7 +94,7 @@ exports.dashboardStats = async (req, res, next) => {
     const now = new Date();
     const overdueScope = {
       ...roleScope,
-      status: { $ne: "completed" },
+      status: { $nin: ["completed", "not_required"] },
       dueDate: { $lt: now },
     };
 
@@ -114,7 +114,7 @@ exports.dashboardStats = async (req, res, next) => {
 
     const [totalClients, pendingTasks, overdueTasks, ftaPending, licenceAlerts, recentActivity, catAgg, overdueAgg] = await Promise.all([
       Client.countDocuments(clientScope),
-      Task.countDocuments({ ...taskScope, status: { $ne: "completed" } }),
+      Task.countDocuments({ ...taskScope, status: { $nin: ["completed", "not_required"] } }),
       Task.countDocuments(overdueScope),
       Task.countDocuments({ ...taskScope, isAwaitingFta: true, ftaStatus: { $ne: "approved" } }),
       Client.countDocuments({
@@ -139,7 +139,7 @@ exports.dashboardStats = async (req, res, next) => {
         {
           $group: {
             _id: "$category",
-            active: { $sum: { $cond: [{ $ne: ["$status", "completed"] }, 1, 0] } },
+            active: { $sum: { $cond: [{ $in: ["$status", ["completed", "not_required"]] }, 0, 1] } },
             closed: { $sum: { $cond: [{ $eq: ["$status", "completed"] }, 1, 0] } },
           }
         },
@@ -180,7 +180,7 @@ exports.clientWise = async (req, res, next) => {
       {
         $group: {
           _id: "$client",
-          total: { $sum: 1 },
+          total: { $sum: { $cond: [{ $eq: ["$status", "not_required"] }, 0, 1] } },
           not_started: { $sum: { $cond: [{ $eq: ["$status", "not_started"] }, 1, 0] } },
           wip: { $sum: { $cond: [{ $eq: ["$status", "wip"] }, 1, 0] } },
           completed: { $sum: { $cond: [{ $eq: ["$status", "completed"] }, 1, 0] } },
@@ -203,7 +203,7 @@ exports.userWise = async (req, res, next) => {
       {
         $group: {
           _id: "$assignedTo",
-          total: { $sum: 1 },
+          total: { $sum: { $cond: [{ $eq: ["$status", "not_required"] }, 0, 1] } },
           not_started: { $sum: { $cond: [{ $eq: ["$status", "not_started"] }, 1, 0] } },
           wip: { $sum: { $cond: [{ $eq: ["$status", "wip"] }, 1, 0] } },
           completed: { $sum: { $cond: [{ $eq: ["$status", "completed"] }, 1, 0] } },
@@ -220,7 +220,7 @@ exports.userWise = async (req, res, next) => {
 
 exports.overdue = async (req, res, next) => {
   try {
-    const tasks = await Task.find({ dueDate: { $lt: new Date() }, status: { $ne: "completed" } }).populate("client", "legalName").populate("assignedTo", "name");
+    const tasks = await Task.find({ dueDate: { $lt: new Date() }, status: { $nin: ["completed", "not_required"] } }).populate("client", "legalName").populate("assignedTo", "name");
     res.json(tasks.map((task) => ({ ...task.toObject(), daysOverdue: daysOverdue(task.dueDate) })));
   } catch (error) { next(error); }
 };

@@ -236,8 +236,8 @@ function parseFinancialYearStartMonth(value) {
   return monthIndex >= 0 ? monthIndex : 0;
 }
 
-function getVatFilingFrequencyOptions(financialYearEnd) {
-  return MONTH_NAMES.map((_, startMonth) => {
+function getVatFilingFrequencyOptions(financialYearEnd, currentValue = "") {
+  return MONTH_NAMES.slice(0, 3).map((_, startMonth) => {
     const quarters = Array.from({ length: 4 }, (_, quarterIndex) => {
       const rangeStart = (startMonth + quarterIndex * 3) % 12;
       const rangeEnd = (rangeStart + 2) % 12;
@@ -306,7 +306,7 @@ export default function AddClient() {
     bankCountry: "United Arab Emirates", bankIban: "", bankName: "", bankAccountHolderName: "", bankBranchName: "", bankAccountNumber: "",
   });
   const setForm = (val) => { setIsDirty(true); setFormData(val); };
-  const vatFilingFrequencyOptions = useMemo(() => getVatFilingFrequencyOptions(form.fye), [form.fye]);
+  const vatFilingFrequencyOptions = useMemo(() => getVatFilingFrequencyOptions(form.fye, form.vatFreq), [form.fye, form.vatFreq]);
   const shouldShowVatRegistrationFields = form.vatStatus !== "Not Registered";
   const shouldShowCtRegistrationFields = form.ctStatus !== "Not Registered";
   const isVatDeregistered = form.vatStatus === "Deregistered";
@@ -2086,19 +2086,21 @@ export default function AddClient() {
               </fieldset>
             )}
             {tab === 6 && (
-              <fieldset disabled={isViewMode} className={isViewMode ? "opacity-80" : ""}>
+              <div>
                 <Repeat
                   title="Portal"
                   items={portals}
                   setItems={setPortals}
                   blank={blankPortal}
+                  disabled={isViewMode}
                   render={(p, i, patch) => (
                     <div className="grid gap-3 md:grid-cols-2">
-                      <Field label="Portal Name" field={`portal-name-${i}`}><input className="input" value={p.name} autoComplete="off" onChange={(e) => patch(i, { name: e.target.value })} /></Field>
-                      <Field label="URL" field={`portal-url-${i}`}><input className="input" value={p.url} autoComplete="off" onChange={(e) => patch(i, { url: e.target.value })} /></Field>
+                      <Field label="Portal Name" field={`portal-name-${i}`}><input className="input" disabled={isViewMode} value={p.name} autoComplete="off" onChange={(e) => patch(i, { name: e.target.value })} /></Field>
+                      <Field label="URL" field={`portal-url-${i}`}><input className="input" disabled={isViewMode} value={p.url} autoComplete="off" onChange={(e) => patch(i, { url: e.target.value })} /></Field>
                       <Field label="Username/TRN" field={`portal-username-${i}`}>
                         <input
                           className="input"
+                          disabled={isViewMode}
                           name={`clientPortalLogin${i}`}
                           value={p.username}
                           autoComplete="off"
@@ -2111,6 +2113,7 @@ export default function AddClient() {
                             id={`portal-password-${i}`}
                             name={`clientPortalSecret${i}`}
                             className="input"
+                            disabled={isViewMode}
                             type={visiblePortalPasswords[i] ? "text" : "password"}
                             value={p.password}
                             autoComplete="new-password"
@@ -2118,7 +2121,7 @@ export default function AddClient() {
                           />
                           <button
                             type="button"
-                            className="grid h-9 w-9 flex-none place-items-center rounded-lg border border-[#e2e8f0] bg-white text-slate-600 transition hover:bg-slate-50"
+                            className="grid h-9 w-9 flex-none place-items-center rounded-lg border border-[#e2e8f0] bg-white text-slate-600 transition hover:bg-slate-50 cursor-pointer"
                             title={visiblePortalPasswords[i] ? "Hide password" : "Show password"}
                             aria-label={visiblePortalPasswords[i] ? "Hide password" : "Show password"}
                             onClick={() => togglePortalPassword(i)}
@@ -2127,7 +2130,7 @@ export default function AddClient() {
                           </button>
                           <button
                             type="button"
-                            className="grid h-9 w-9 flex-none place-items-center rounded-lg border border-[#e2e8f0] bg-white text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45"
+                            className="grid h-9 w-9 flex-none place-items-center rounded-lg border border-[#e2e8f0] bg-white text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
                             title="Copy password"
                             aria-label="Copy password"
                             disabled={!p.password}
@@ -2137,11 +2140,11 @@ export default function AddClient() {
                           </button>
                         </div>
                       </Field>
-                      <Field label="Notes" field={`portal-notes-${i}`}><textarea className="input textarea" value={p.notes} autoComplete="off" onChange={(e) => patch(i, { notes: e.target.value })} /></Field>
+                      <Field label="Notes" field={`portal-notes-${i}`}><textarea className="input textarea" disabled={isViewMode} value={p.notes} autoComplete="off" onChange={(e) => patch(i, { notes: e.target.value })} /></Field>
                     </div>
                   )}
                 />
-              </fieldset>
+              </div>
             )}
             {tab === 7 && (
               <fieldset disabled={isViewMode} className={isViewMode ? "opacity-80" : ""}>
@@ -2732,8 +2735,18 @@ function RegistrationHistory({ history = [], taxType = "VAT", canManageTaskDrawe
   const formatDate = (dateStr) => {
     if (!dateStr) return "";
     try {
+      const trimmed = String(dateStr).trim().slice(0, 10);
+      const parts = trimmed.split("-");
+      if (parts.length === 3 && parts[0].length === 4) {
+        const [year, month, day] = parts;
+        return `${day}/${month}/${year}`;
+      }
       const date = new Date(dateStr);
-      return date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+      if (isNaN(date.getTime())) return dateStr;
+      const day = String(date.getDate()).padStart(2, "0");
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const year = date.getFullYear();
+      return `${day}/${month}/${year}`;
     } catch {
       return dateStr;
     }

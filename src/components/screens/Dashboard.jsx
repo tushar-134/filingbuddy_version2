@@ -5,7 +5,7 @@ import { useApp } from "../../context/AppContext.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { categoryService } from "../../services/categoryService.js";
 import { reportService } from "../../services/reportService";
-import { mapCategory } from "../../utils/adapterUtils.js";
+import { mapCategory, formatDateDDMMYYYY } from "../../utils/adapterUtils.js";
 import { clearDashboardTileOrder, clearDashboardTileVisibility, DEFAULT_DASHBOARD_TILE_ORDER, loadDashboardTileOrder, loadDashboardTileVisibility, saveDashboardTileOrder, saveDashboardTileVisibility, subscribeDashboardTileOrder } from "../../utils/dashboardPreferences.js";
 import { canManageTasks } from "../../utils/permissions.js";
 import Badge from "../ui/Badge.jsx";
@@ -13,7 +13,7 @@ import Card from "../ui/Card.jsx";
 import StatusPill from "../ui/StatusPill.jsx";
 import Table from "../ui/Table.jsx";
 import TaskDrawer from "../ui/TaskDrawer.jsx";
-import { DATE_RANGE_OPTIONS, getDateRangeBounds } from "../../utils/dateRanges.js";
+import { DATE_RANGE_OPTIONS, getDateRangeBounds, getLast3MonthsBounds } from "../../utils/dateRanges.js";
 
 const categoryLabels = {
   CT: "Corporate Tax",
@@ -223,6 +223,23 @@ export default function Dashboard() {
     navigate(`/tasks/list?${params.toString()}`);
   };
 
+  const openAllTasks = (category) => {
+    const params = buildTaskListParams({
+      category: getCategoryFilterValue(state.categories, category),
+      status: "All",
+    });
+    navigate(`/tasks/list?${params.toString()}`);
+  };
+
+  const handleDateRangeChange = (newRange) => {
+    setDateRange(newRange);
+    if (newRange === "custom" && (!customFromDate || !customToDate)) {
+      const bounds = getLast3MonthsBounds();
+      if (!customFromDate) setCustomFromDate(bounds.fromDate);
+      if (!customToDate) setCustomToDate(bounds.toDate);
+    }
+  };
+
   return (
     <div className="space-y-5">
       <div className="flex justify-end">
@@ -233,7 +250,7 @@ export default function Dashboard() {
               id="dashboard-date-range"
               className="input h-9 text-[13px] min-w-[130px] border border-[#e2e8f0] bg-white rounded-lg px-2 font-semibold"
               value={dateRange}
-              onChange={(e) => setDateRange(e.target.value)}
+              onChange={(e) => handleDateRangeChange(e.target.value)}
             >
               {dateRange === "all" && (
                 <option value="all">All time</option>
@@ -403,13 +420,21 @@ export default function Dashboard() {
               key={name}
               className="overflow-hidden transition hover:shadow-md"
             >
-              {/* Tile header — category name + icon + overdue badge (NOT clickable) */}
-              <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-2">
+              {/* Tile header — category name + icon + overdue badge (Clickable to show all tasks) */}
+              <div
+                className="flex items-center justify-between gap-2 px-4 pt-3 pb-2 cursor-pointer hover:bg-slate-50 transition-colors"
+                onClick={() => openAllTasks(name)}
+                title={`View all tasks for ${name}`}
+                aria-label={`View all tasks for ${name}`}
+              >
                 <div className="flex items-center gap-2.5">
                   <div className={`grid h-8 w-8 place-items-center rounded-lg bg-slate-50 ${color}`}>
                     {icon}
                   </div>
-                  <div className="text-[12px] font-extrabold uppercase tracking-wide text-slate-600">{name}</div>
+                  <div>
+                    <div className="text-[12px] font-extrabold uppercase tracking-wide text-slate-600">{name}</div>
+                    <div className="text-[10px] font-bold text-slate-400">Total: {active + closed}</div>
+                  </div>
                 </div>
                 {overdue > 0 && (
                   <span className="rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-extrabold text-[#dc2626]">
@@ -468,7 +493,7 @@ export default function Dashboard() {
                     ) : (
                       task.taskId || item.taskId
                     )}
-                  </td><td>{task.client?.legalName || item.client || "—"}</td><td><Badge>{task.category || item.category || "Other"}</Badge></td><td>{task.taskType || item.task}</td><td>{task.dueDate?.slice?.(0, 10) || item.createdAt?.slice?.(0, 10)}</td><td>{item.user?.name || item.user || "—"}</td><td><StatusPill status={item.newStatus || item.action} /></td>
+                  </td><td>{task.client?.legalName || item.client || "—"}</td><td><Badge>{task.category || item.category || "Other"}</Badge></td><td>{task.taskType || item.task}</td><td>{formatDateDDMMYYYY(task.dueDate || item.createdAt)}</td><td>{item.user?.name || item.user || "—"}</td><td><StatusPill status={item.newStatus || item.action} /></td>
                 </tr>
               );
             })}

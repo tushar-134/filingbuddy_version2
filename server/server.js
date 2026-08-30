@@ -91,7 +91,7 @@ async function dailyTaskNotifications() {
   const now = new Date();
   const start3 = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 3));
   const end3 = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 4));
-  const dueSoon = await Task.find({ dueDate: { $gte: start3, $lt: end3 }, status: { $ne: "completed" }, assignedTo: { $ne: null } });
+  const dueSoon = await Task.find({ dueDate: { $gte: start3, $lt: end3 }, status: { $nin: ["completed", "not_required"] }, assignedTo: { $ne: null } });
   await insertMissingNotifications(dueSoon.map((task) => ({
     recipient: task.assignedTo,
     title: "Task due in 3 days",
@@ -100,7 +100,7 @@ async function dailyTaskNotifications() {
     relatedTask: task._id,
   })));
 
-  const overdue = await Task.find({ dueDate: { $lt: now }, status: { $ne: "completed" } }).populate("assignedTo", "email name");
+  const overdue = await Task.find({ dueDate: { $lt: now }, status: { $nin: ["completed", "not_required"] } }).populate("assignedTo", "email name");
   const admins = await User.find({ role: "admin", isActive: true });
   const notifications = [];
   overdue.forEach((task) => {

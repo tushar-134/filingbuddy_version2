@@ -16,6 +16,7 @@ import { useApp } from "../../context/AppContext.jsx";
 import { useTasks } from "../../hooks/useTasks";
 import { sortOptionsWithOtherLast } from "../../utils/optionSort";
 import { toSentenceCase } from "../../utils/textCase";
+import { formatDateDDMMYYYY } from "../../utils/adapterUtils.js";
 import Badge from "../ui/Badge.jsx";
 import Button from "../ui/Button.jsx";
 import Card from "../ui/Card.jsx";
@@ -403,14 +404,14 @@ export default function FtaTracker() {
                   </td>
                   <td>{item.type}</td>
                   <td>
-                    <div>{item.dueDate}</div>
+                    <div>{formatDateDDMMYYYY(item.dueDate)}</div>
                     {item.overdueDays > 0 && (
                       <span className="mt-1 inline-flex rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-extrabold text-[#dc2626]">
                         {item.overdueDays}d overdue
                       </span>
                     )}
                   </td>
-                  <td>{item.submitted || "—"}</td>
+                  <td>{formatDateDDMMYYYY(item.submitted)}</td>
                   <td>{item.assigned}</td>
                   <td>
                     {currentTab.readOnly ? (

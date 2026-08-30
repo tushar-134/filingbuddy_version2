@@ -313,6 +313,8 @@ async function taskQuery(req) {
       }).filter(Boolean);
       query.status = { $in: statusValues };
     }
+  } else if (!status || status === "All") {
+    query.status = { $ne: "not_required" };
   }
   if (assignedTo) andClauses.push({ assignedTo });
   if (req.user.role === "associate") andClauses.push({ assignedTo: req.user._id });
@@ -452,7 +454,9 @@ exports.listTasks = async (req, res, next) => {
     const totalCompleted = statusCounts
       .filter((s) => s._id === "completed")
       .reduce((sum, s) => sum + s.count, 0);
-    const totalWorking = total - totalCompleted;
+    const totalWorking = statusCounts
+      .filter((s) => s._id !== "completed" && s._id !== "not_required")
+      .reduce((sum, s) => sum + s.count, 0);
 
     const pages = Math.max(1, Math.ceil(total / limit));
     const page = Math.min(requestedPage, pages);
