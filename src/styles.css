@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --navy: #191D7C;
+  --navy: #181c7d;
   --yellow: #eab308;
   --slate: #64748b;
   --green: #059669;
@@ -42,12 +42,12 @@ button { touch-action: manipulation; }
   height: 40px;
   flex-shrink: 0;
   border-radius: 10px;
-  background: #191D7C;
+  background: #181c7d;
   border: none;
   cursor: pointer;
   padding: 0;
   transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
-  box-shadow: 0 2px 8px rgba(25,29,124,0.25);
+  box-shadow: 0 2px 8px rgba(24,28,125,0.25);
 }
 .hamburger-btn:hover {
   background: #141766;
@@ -200,7 +200,7 @@ button { touch-action: manipulation; }
 .task-id-link {
   background: none;
   border: none;
-  color: #191D7C;
+  color: #181c7d;
   font-weight: 800;
   font-size: inherit;
   cursor: pointer;
@@ -217,14 +217,14 @@ button { touch-action: manipulation; }
   left: 6px;
   right: 6px;
   height: 2px;
-  background: #191D7C;
+  background: #181c7d;
   border-radius: 1px;
   opacity: 0;
   transform: scaleX(0);
   transition: all 0.2s ease;
 }
 .task-id-link:hover {
-  background: rgba(25, 29, 124, 0.06);
+  background: rgba(24, 28, 125, 0.06);
   color: #141766;
 }
 .task-id-link:hover::after {
@@ -234,7 +234,7 @@ button { touch-action: manipulation; }
 
 .task-list-toolbar {
   background:
-    radial-gradient(circle at top right, rgba(25, 29, 124, 0.08), transparent 34%),
+    radial-gradient(circle at top right, rgba(24, 28, 125, 0.08), transparent 34%),
     linear-gradient(180deg, rgba(248, 250, 252, 0.9), rgba(255, 255, 255, 0.96));
 }
 .task-list-column-grid {
@@ -280,12 +280,12 @@ button { touch-action: manipulation; }
 .task-filter-chip:focus-visible,
 .task-id-link:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(25, 29, 124, 0.18);
+  box-shadow: 0 0 0 3px rgba(24, 28, 125, 0.18);
 }
 .task-filter-chip-active {
-  background: #191D7C;
+  background: #181c7d;
   color: white;
-  box-shadow: 0 10px 24px rgba(25, 29, 124, 0.18);
+  box-shadow: 0 10px 24px rgba(24, 28, 125, 0.18);
 }
 .task-filter-chip-idle {
   background: white;
@@ -320,7 +320,7 @@ button { touch-action: manipulation; }
   gap: 12px;
   padding: 20px 24px;
   border-bottom: 1px solid var(--border);
-  background: linear-gradient(135deg, rgba(25,29,124,.02), rgba(25,29,124,.06));
+  background: linear-gradient(135deg, rgba(24,28,125,.02), rgba(24,28,125,.06));
 }
 .task-detail-icon-box {
   display: flex;
@@ -329,7 +329,7 @@ button { touch-action: manipulation; }
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  background: #191D7C;
+  background: #181c7d;
   color: white;
   flex-shrink: 0;
 }
@@ -346,7 +346,7 @@ button { touch-action: manipulation; }
   transition: background 0.15s ease;
 }
 .task-detail-field:hover {
-  background: rgba(25, 29, 124, 0.015);
+  background: rgba(24, 28, 125, 0.015);
 }
 .task-detail-field-label {
   display: flex;
@@ -388,7 +388,7 @@ button { touch-action: manipulation; }
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background: linear-gradient(135deg, #191D7C, #2563eb);
+  background: linear-gradient(135deg, #181c7d, #2563eb);
   color: white;
   flex-shrink: 0;
 }
@@ -463,7 +463,7 @@ button { touch-action: manipulation; }
   width: 36px;
   height: 36px;
   border: 3px solid #e2e8f0;
-  border-top-color: #191D7C;
+  border-top-color: #181c7d;
   border-radius: 50%;
   animation: task-spin 0.7s linear infinite;
 }
