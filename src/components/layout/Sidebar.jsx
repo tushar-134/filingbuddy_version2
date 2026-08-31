@@ -67,7 +67,7 @@ export default function Sidebar({ mobileOpen = false, onMobileClose = () => {}, 
       }),
     }))
     .filter((group) => group.links.length);
-  const asideContainerClass = `fixed left-0 top-0 z-50 flex h-dvh flex-col bg-[#191D7C] text-white shadow-[4px_0_32px_rgba(0,0,0,0.22)] transition-all duration-300 ease-[cubic-bezier(.4,0,.2,1)] 
+  const asideContainerClass = `fixed left-0 top-0 z-50 flex h-dvh flex-col bg-[#181c7d] text-white shadow-[4px_0_32px_rgba(0,0,0,0.22)] transition-all duration-300 ease-[cubic-bezier(.4,0,.2,1)] 
     w-[272px] max-w-[88vw] ${mobileOpen ? "translate-x-0" : "-translate-x-full"}
     lg:translate-x-0 ${collapsed ? "lg:w-[88px]" : "lg:w-[240px]"}`;
   return (
@@ -127,7 +127,7 @@ export default function Sidebar({ mobileOpen = false, onMobileClose = () => {}, 
                         className={({ isActive }) =>
                           `group flex h-9 items-center gap-3 rounded-xl px-3 font-semibold transition-all duration-150 relative ${
                             isActive
-                              ? "bg-white text-[#191D7C] shadow-md font-extrabold"
+                              ? "bg-white text-[#181c7d] shadow-md font-extrabold"
                               : "text-white/80 hover:bg-white/12 hover:text-white"
                           } ${collapsed ? "justify-center" : ""}`
                         }

@@ -52,15 +52,11 @@ export default function Login() {
   ];
 
   return (
-    <div className="relative flex h-screen w-full bg-[#f8fafc] text-slate-900 overflow-hidden">
+    <div className="relative flex h-screen w-full bg-[#ffffff] text-slate-900 overflow-hidden">
       {/* Brand-Split Layout */}
       <div className="flex w-full h-full">
-        {/* Left Side: Navy Blue Panel matching sidebar post login (Hidden on Mobile) */}
-        <div className="hidden lg:flex flex-col flex-[0.85] xl:flex-1 justify-between p-6 xl:p-10 h-full bg-[#191D7C] text-white relative overflow-hidden shadow-[4px_0_32px_rgba(0,0,0,0.15)] z-10">
-          {/* Decorative Subtle Ambient Glows & Pattern */}
-          <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] rounded-full blur-[100px] opacity-30 bg-[#2563eb] pointer-events-none" />
-          <div className="absolute bottom-[-10%] right-[-10%] w-[400px] h-[400px] rounded-full blur-[90px] opacity-20 bg-[#eab308] pointer-events-none" />
-          <div className="absolute inset-0 opacity-[0.04] pointer-events-none" style={{ backgroundImage: 'radial-gradient(#fff 1px, transparent 1px)', backgroundSize: '24px 24px' }} />
+        {/* Left Side: Solid #181c7d Panel matching sidebar (Hidden on Mobile) */}
+        <div className="hidden lg:flex flex-col flex-[0.85] xl:flex-1 justify-between p-6 xl:p-10 h-full bg-[#181c7d] text-white relative overflow-hidden shadow-[4px_0_32px_rgba(0,0,0,0.15)] z-10">
 
           {/* Header Logo & Title */}
           <div className="relative z-10 flex items-center gap-3.5 shrink-0">
@@ -116,13 +112,13 @@ export default function Login() {
           </div>
         </div>
 
-        {/* Right Side: Off-White Panel & Login Form Card */}
-        <div className="flex-1 flex flex-col justify-center items-center px-4 sm:px-6 py-6 h-full overflow-y-auto custom-scrollbar bg-[#f8fafc]">
-          <div className="w-full max-w-[420px] bg-white p-7 sm:p-9 rounded-[32px] border border-slate-200/80 shadow-[0_20px_50px_rgba(25,29,124,0.07),0_4px_12px_rgba(0,0,0,0.02)] my-auto shrink-0 relative overflow-hidden">
+        {/* Right Side: White Panel & Login Form Card */}
+        <div className="flex-1 flex flex-col justify-center items-center px-4 sm:px-6 py-6 h-full overflow-y-auto custom-scrollbar bg-[#ffffff]">
+          <div className="w-full max-w-[420px] bg-white p-7 sm:p-9 rounded-[32px] border border-slate-200/80 shadow-[0_20px_50px_rgba(24,28,125,0.07),0_4px_12px_rgba(0,0,0,0.02)] my-auto shrink-0 relative overflow-hidden">
             
             {/* Form Header */}
             <div className="flex flex-col items-center mb-6 relative">
-              <div className="flex h-12 items-center justify-center px-4 py-2 rounded-2xl bg-slate-50 border border-slate-200/80 shadow-sm mb-3.5 transition-transform hover:scale-105 duration-300">
+              <div className="flex h-12 items-center justify-center px-4 py-2 rounded-2xl bg-[#ffffff] border border-slate-200/80 shadow-sm mb-3.5 transition-transform hover:scale-105 duration-300">
                 <Logo variant="dark" className="h-8 w-auto" />
               </div>
               <h1 className="text-xl font-black text-slate-900 tracking-tight uppercase text-center">Welcome Back</h1>
@@ -137,7 +133,7 @@ export default function Login() {
                   <input 
                     id="login-email" 
                     name="email" 
-                    className="h-11 w-full px-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white focus:border-[#191D7C] focus:ring-4 focus:ring-[#191D7C]/10 transition-all outline-none text-xs font-medium" 
+                    className="h-11 w-full px-4 rounded-xl bg-[#ffffff] border border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white focus:border-[#181c7d] focus:ring-4 focus:ring-[#181c7d]/10 transition-all outline-none text-xs font-medium" 
                     type="email" 
                     autoComplete="email" 
                     placeholder="name@company.com"
@@ -151,13 +147,13 @@ export default function Login() {
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between ml-1">
                   <label className="text-[10px] font-bold text-slate-600 uppercase tracking-[0.18em]">Password</label>
-                  <button type="button" className="text-[10px] font-bold text-[#191D7C] hover:text-[#111450] hover:underline transition-colors uppercase tracking-wider">Recover?</button>
+                  <button type="button" className="text-[10px] font-bold text-[#181c7d] hover:opacity-80 hover:underline transition-colors uppercase tracking-wider">Recover?</button>
                 </div>
                 <div className="relative">
                   <input 
                     id="login-password" 
                     name="password" 
-                    className="h-11 w-full px-4 pr-11 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white focus:border-[#191D7C] focus:ring-4 focus:ring-[#191D7C]/10 transition-all outline-none text-xs font-medium" 
+                    className="h-11 w-full px-4 pr-11 rounded-xl bg-[#ffffff] border border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white focus:border-[#181c7d] focus:ring-4 focus:ring-[#181c7d]/10 transition-all outline-none text-xs font-medium" 
                     type={showPassword ? "text" : "password"} 
                     autoComplete="current-password" 
                     placeholder="••••••••"
@@ -177,24 +173,25 @@ export default function Login() {
               </div>
 
               <div className="pt-2">
-                <Button 
+                <button 
                   type="submit"
-                  className="w-full h-11 text-[11px] font-black rounded-xl shadow-lg shadow-[#191D7C]/20 hover:shadow-xl hover:shadow-[#191D7C]/30 active:scale-[0.98] transition-all uppercase tracking-[0.2em] text-white border-none overflow-hidden relative bg-gradient-to-r from-[#191D7C] to-[#111450] hover:from-[#111450] hover:to-[#191D7C]" 
                   disabled={loading}
+                  style={{ backgroundColor: "#181c7d" }}
+                  className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-xl text-[11px] font-black text-white uppercase tracking-[0.2em] shadow-md shadow-[#181c7d]/20 transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed border-none outline-none"
                 >
                   {loading ? "Verifying Credentials..." : (
-                    <span className="flex items-center justify-center gap-2 relative z-10">
+                    <>
                       Secure Login <ArrowRight className="h-4 w-4" />
-                    </span>
+                    </>
                   )}
-                </Button>
+                </button>
               </div>
             </form>
 
             <div className="mt-6 flex flex-col items-center gap-3 relative">
               <div className="w-full h-px bg-slate-100" />
               <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-                Need Help? <a href="https://filingbuddy.global/en-ae/contact-us" target="_blank" rel="noreferrer" className="text-[#191D7C] font-black hover:underline transition-colors ml-1">Contact Support</a>
+                Need Help? <a href="https://filingbuddy.global/en-ae/contact-us" target="_blank" rel="noreferrer" className="text-[#181c7d] font-black hover:underline transition-colors ml-1">Contact Support</a>
               </p>
             </div>
           </div>
