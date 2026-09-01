@@ -94,9 +94,7 @@ export default function Sidebar({ mobileOpen = false, onMobileClose = () => {}, 
           {/* Sidebar header */}
           <div className={`flex items-center ${collapsed ? "justify-center" : "justify-between"} gap-3 px-4 py-3.5 min-h-[56px] border-b border-white/10 shrink-0`}>
             <div className="flex items-center gap-3">
-              <div className="flex h-10 items-center justify-center p-1.5 rounded-xl bg-white/10 border border-white/10 shadow-lg shrink-0">
-                <Logo variant="light" className="h-7 w-auto" />
-              </div>
+              <Logo variant="light" className="h-8 w-auto shrink-0" />
             </div>
             {/* Mobile Close Button */}
             <button
