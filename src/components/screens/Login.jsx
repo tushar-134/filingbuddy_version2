@@ -60,9 +60,7 @@ export default function Login() {
 
           {/* Header Logo & Title */}
           <div className="relative z-10 flex items-center gap-3.5 shrink-0">
-            <div className="flex h-11 items-center justify-center px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 shadow-lg backdrop-blur-md">
-              <Logo variant="light" className="h-7 w-auto" />
-            </div>
+            <Logo variant="light" className="h-8 w-auto shrink-0" />
             <div className="flex flex-col">
               <span className="text-xl font-black tracking-tight uppercase leading-none text-white">Filing Buddy</span>
               <span className="text-[9.5px] font-extrabold tracking-[0.2em] uppercase mt-1 text-[#eab308]">UAE Compliance Experts</span>
@@ -118,9 +116,7 @@ export default function Login() {
             
             {/* Form Header */}
             <div className="flex flex-col items-center mb-6 relative">
-              <div className="flex h-12 items-center justify-center px-4 py-2 rounded-2xl bg-[#ffffff] border border-slate-200/80 shadow-sm mb-3.5 transition-transform hover:scale-105 duration-300">
-                <Logo variant="dark" className="h-8 w-auto" />
-              </div>
+              <Logo variant="dark" className="h-9 w-auto mb-3.5" />
               <h1 className="text-xl font-black text-slate-900 tracking-tight uppercase text-center">Welcome Back</h1>
               <p className="text-slate-500 font-bold text-[9.5px] mt-1 uppercase tracking-[0.22em]">Portal Authorization Required</p>
             </div>
